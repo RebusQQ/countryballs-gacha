@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countryballs Gacha</title>
+    <style>
+        :root {
+            --bg: #12141d;
+            --card: #1e2230;
+            --text: #f0f2f8;
+            --common: #9aa0a6;
+            --rare: #4da6ff;
+            --epic: #b366ff;
+            --legendary: #ffaa00;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card);
+            padding: 15px 25px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .stats { font-size: 1.2rem; font-weight: bold; }
+        .coins { color: #ffd700; }
+        .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+        button {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        button:active { transform: scale(0.95); }
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-work { background: #2ecc71; color: #000; }
+        .btn-pull1 { background: #3498db; color: #fff; }
+        .btn-pull10 { background: linear-gradient(45deg, #9b59b6, #e74c3c); color: #fff; }
+
+        .gacha-stage {
+            width: 100%;
+            max-width: 900px;
+            min-height: 220px;
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            border: 2px dashed #2e344b;
+        }
+        .drop-card {
+            background: #272c3f;
+            border-radius: 12px;
+            padding: 12px;
+            width: 130px;
+            text-align: center;
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        h2 { width: 100%; max-width: 900px; margin: 10px 0 15px; }
+        .album {
+            width: 100%;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+        }
+        .ball-slot {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+            border: 2px solid #2a2f42;
+            position: relative;
+        }
+        .ball-slot.locked { opacity: 0.35; filter: grayscale(100%); }
+        .count-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.6);
+            padding: 2px 7px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+        .rarity-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-top: 6px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .Common { border-color: var(--common) !important; }
+        .Common .rarity-tag { background: var(--common); color: #000; }
+        .Rare { border-color: var(--rare) !important; }
+        .Rare .rarity-tag { background: var(--rare); color: #000; }
+        .Epic { border-color: var(--epic) !important; }
+        .Epic .rarity-tag { background: var(--epic); color: #fff; }
+        .Legendary { border-color: var(--legendary) !important; box-shadow: 0 0 12px rgba(255,170,0,0.3); }
+        .Legendary .rarity-tag { background: var(--legendary); color: #000; }
+        .ball-name { font-weight: bold; margin-top: 8px; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="stats">
+        💰 Монеты: <span class="coins" id="coins">500</span> | 
+        🌍 Собрано: <span id="collected">0</span>/<span id="total">0</span>
+    </div>
+    <div class="controls">
+        <button class="btn-work" onclick="earnCoins()">⛏️ Добыть (+25)</button>
+        <button class="btn-pull1" id="btn1" onclick="pullGacha(1)">🎲 Крутка x1 (100)</button>
+        <button class="btn-pull10" id="btn10" onclick="pullGacha(10)">🔥 Крутка x10 (900)</button>
+    </div>
+</header>
+
+<div class="gacha-stage" id="stage">
+    <span style="color:#7f88a8">Нажми «Крутка», чтобы выбить свой первый Countryball!</span>
+</div>
+
+<h2>📖 Альбом коллекции</h2>
+<div class="album" id="album"></div>
+
+<script>
+const BALLS = [
+    { id: 'pl', name: 'Польша', rarity: 'Common', flag: { type: 'h', colors: ['#ffffff', '#dc143c'] }, eyes: 'normal' },
+    { id: 'ru', name: 'Россия', rarity: 'Common', flag: { type: 'h', colors: ['#ffffff', '#0039a6', '#d52b1e'] }, eyes: 'normal' },
+    { id: 'de', name: 'Германия', rarity: 'Common', flag: { type: 'h', colors: ['#000000', '#dd0000', '#ffce00'] }, eyes: 'serious' },
+    { id: 'fr', name: 'Франция', rarity: 'Common', flag: { type: 'v', colors: ['#002395', '#ffffff', '#ed2939'] }, eyes: 'normal' },
+    { id: 'ua', name: 'Украина', rarity: 'Common', flag: { type: 'h', colors: ['#0057b7', '#ffd700'] }, eyes: 'normal' },
+    { id: 'it', name: 'Италия', rarity: 'Common', flag: { type: 'v', colors: ['#009246', '#ffffff', '#ce2b37'] }, eyes: 'happy' },
+    { id: 'jp', name: 'Япония', rarity: 'Rare', flag: { type: 'jp' }, eyes: 'happy' },
+    { id: 'br', name: 'Бразилия', rarity: 'Rare', flag: { type: 'br' }, eyes: 'happy' },
+    { id: 'se', name: 'Швеция', rarity: 'Rare', flag: { type: 'cross', bg: '#006aa7', fg: '#fecc02' }, eyes: 'normal' },
+    { id: 'kz', name: 'Казахстан', rarity: 'Rare', flag: { type: 'solid', color: '#00afca', accent: '#fec50c' }, eyes: 'serious', shape: 'brick' },
+    { id: 'us', name: 'США', rarity: 'Epic', flag: { type: 'us' }, eyes: 'sunglasses' },
+    { id: 'gb', name: 'Британия', rarity: 'Epic', flag: { type: 'uk' }, eyes: 'monocle' },
+    { id: 'cn', name: 'Китай', rarity: 'Epic', flag: { type: 'solid', color: '#de2910', accent: '#ffde00' }, eyes: 'serious' },
+    { id: 'reichtangle', name: 'Рейхугольник', rarity: 'Legendary', flag: { type: 'h', colors: ['#000000', '#ffffff', '#dd0000'] }, eyes: 'tiny', shape: 'tall' },
+    { id: 'rome', name: 'Римская Империя', rarity: 'Legendary', flag: { type: 'solid', color: '#8b0000', accent: '#ffd700' }, eyes: 'serious' }
+];
+
+const RATES = [
+    { rarity: 'Legendary', chance: 0.04 },
+    { rarity: 'Epic', chance: 0.14 },
+    { rarity: 'Rare', chance: 0.32 },
+    { rarity: 'Common', chance: 0.50 }
+];
+
+let state = JSON.parse(localStorage.getItem('cb_gacha_save')) || {
+    coins: 500,
+    inventory: {}
+};
+
+function save() {
+    localStorage.setItem('cb_gacha_save', JSON.stringify(state));
+}
+
+function drawCountryball(canvas, ball) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+
+    ctx.beginPath();
+    if (ball.shape === 'brick') {
+        ctx.roundRect(12, 22, w - 24, h - 34, 8);
+    } else if (ball.shape === 'tall') {
+        ctx.roundRect(22, 8, w - 44, h - 16, 6);
+    } else {
+        ctx.arc(w / 2, h / 2 + 2, 36, 0, Math.PI * 2);
+    }
+    ctx.clip();
+
+    const f = ball.flag;
+    if (f.type === 'h') {
+        const step = h / f.colors.length;
+        f.colors.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * step, w, step + 1); });
+    } else if (f.type === 'v') {
+        const step = w / f.colors.length;
+        f.colors.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(i * step, 0, step + 1, h); });
+    } else if (f.type === 'solid') {
+        ctx.fillStyle = f.color;
+        ctx.fillRect(0, 0, w, h);
+        if (f.accent) {
+            ctx.fillStyle = f.accent;
+            ctx.beginPath(); ctx.arc(w/2, h/2 + 2, 12, 0, Math.PI*2); ctx.fill();
+        }
+    } else if (f.type === 'jp') {
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#bc002d'; ctx.beginPath(); ctx.arc(w/2, h/2 + 2, 14, 0, Math.PI*2); ctx.fill();
+    } else if (f.type === 'br') {
+        ctx.fillStyle = '#009c3b'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#ffdf00';
+        ctx.beginPath(); ctx.moveTo(w/2, 16); ctx.lineTo(w-14, h/2+2); ctx.lineTo(w/2, h-12); ctx.lineTo(14, h/2+2); ctx.fill();
+        ctx.fillStyle = '#002776'; ctx.beginPath(); ctx.arc(w/2, h/2+2, 11, 0, Math.PI*2); ctx.fill();
+    } else if (f.type === 'cross') {
+        ctx.fillStyle = f.bg; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = f.fg; ctx.fillRect(32, 0, 10, h); ctx.fillRect(0, 42, w, 10);
+    } else if (f.type === 'us') {
+        for (let i = 0; i < 7; i++) {
+            ctx.fillStyle = i % 2 === 0 ? '#b22234' : '#ffffff';
+            ctx.fillRect(0, 10 + i * 11, w, 11);
+        }
+        ctx.fillStyle = '#3c3b6e'; ctx.fillRect(0, 0, w * 0.52, h * 0.52);
+    } else if (f.type === 'uk') {
+        ctx.fillStyle = '#012169'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(w,h); ctx.moveTo(w,0); ctx.lineTo(0,h); ctx.stroke();
+        ctx.strokeStyle = '#c8102e'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(w,h); ctx.moveTo(w,0); ctx.lineTo(0,h); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(w/2-7, 0, 14, h); ctx.fillRect(0, h/2-5, w, 14);
+        ctx.fillStyle = '#c8102e'; ctx.fillRect(w/2-4, 0, 8, h); ctx.fillRect(0, h/2-2, w, 8);
+    }
+
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath(); ctx.arc(w/2, h/2 + 12, 38, 0, Math.PI); ctx.fill();
+    ctx.restore();
+
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#111';
+    ctx.beginPath();
+    if (ball.shape === 'brick') ctx.roundRect(12, 22, w - 24, h - 34, 8);
+    else if (ball.shape === 'tall') ctx.roundRect(22, 8, w - 44, h - 16, 6);
+    else ctx.arc(w / 2, h / 2 + 2, 36, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (ball.eyes === 'sunglasses') {
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.roundRect(26, 36, 20, 13, 3);
+        ctx.roundRect(49, 36, 20, 13, 3);
+        ctx.fill();
+        ctx.fillRect(45, 39, 5, 3);
+    } else if (ball.eyes === 'tiny') {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(38, 32, 3.5, 0, Math.PI*2); ctx.arc(56, 32, 3.5, 0, Math.PI*2); ctx.fill();
+    } else {
+        drawEye(ctx, 36, 43, 8, ball.eyes);
+        drawEye(ctx, 58, 43, 8, ball.eyes);
+        if (ball.eyes === 'monocle') {
+            ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(58, 43, 10, 0, Math.PI*2); ctx.stroke();
+        }
+    }
+}
+
+function drawEye(ctx, x, y, r, mood) {
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (mood === 'happy') {
+        ctx.arc(x, y + 2, r, Math.PI, 0);
+    } else {
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    ctx.stroke();
+    if (mood === 'serious') {
+        ctx.beginPath();
+        ctx.moveTo(x - r, y - 3);
+        ctx.lineTo(x + r, y - 3);
+        ctx.stroke();
+    }
+}
+
+function earnCoins() {
+    state.coins += 25;
+    save();
+    updateUI();
+}
+
+function rollOne() {
+    const r = Math.random();
+    let acc = 0;
+    let chosenRarity = 'Common';
+    for (const item of RATES) {
+        acc += item.chance;
+        if (r <= acc) { chosenRarity = item.rarity; break; }
+    }
+    const pool = BALLS.filter(b => b.rarity === chosenRarity);
+    return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function pullGacha(times) {
+    const cost = times === 1 ? 100 : 900;
+    if (state.coins < cost) return;
+    state.coins -= cost;
+
+    const stage = document.getElementById('stage');
+    stage.innerHTML = '';
+
+    for (let i = 0; i < times; i++) {
+        const drop = rollOne();
+        state.inventory[drop.id] = (state.inventory[drop.id] || 0) + 1;
+
+        const card = document.createElement('div');
+        card.className = `drop-card ${drop.rarity}`;
+        card.style.animationDelay = `${i * 0.06}s`;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 94; canvas.height = 94;
+        drawCountryball(canvas, drop);
+
+        card.innerHTML = `<div class="ball-name">${drop.name}</div><div class="rarity-tag">${drop.rarity}</div>`;
+        card.prepend(canvas);
+        stage.appendChild(card);
+    }
+
+    save();
+    updateUI();
+}
+
+function updateUI() {
+    document.getElementById('coins').textContent = state.coins;
+    document.getElementById('btn1').disabled = state.coins < 100;
+    document.getElementById('btn10').disabled = state.coins < 900;
+
+    const ownedCount = Object.keys(state.inventory).length;
+    document.getElementById('collected').textContent = ownedCount;
+    document.getElementById('total').textContent = BALLS.length;
+
+    const album = document.getElementById('album');
+    album.innerHTML = '';
+    BALLS.forEach(ball => {
+        const count = state.inventory[ball.id] || 0;
+        const slot = document.createElement('div');
+        slot.className = `ball-slot ${count ? ball.rarity : 'locked'}`;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 94; canvas.height = 94;
+        drawCountryball(canvas, ball);
+
+        slot.innerHTML = `${count ? `<span class="count-badge">x${count}</span>` : ''} <div class="ball-name">${count ? ball.name : '???'}</div> <div class="rarity-tag">${ball.rarity}</div>`;
+        slot.prepend(canvas);
+        album.appendChild(slot);
+    });
+}
+
+updateUI();
+</script>
+</body>
+</html>
