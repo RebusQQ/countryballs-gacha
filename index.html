@@ -183,7 +183,6 @@ async function loadTrades() {
             const pair = document.createElement('div'); pair.className = 'trade-pair';
             const c1 = document.createElement('canvas'); c1.width = 40; c1.height = 40; drawCountryball(c1, offerBall);
             const c2 = document.createElement('canvas'); c2.width = 40; c2.height = 40; drawCountryball(c2, wantBall);
-
             pair.insertAdjacentHTML('beforeend', `<span style="color:#2ecc71">${isMine ? 'Отдаёшь:' : 'Ты получишь:'}</span>`);
             pair.appendChild(c1);
             pair.insertAdjacentHTML('beforeend', `<span>${offerBall.name} &nbsp;⇄&nbsp; <span style="color:#f39c12">${isMine ? 'Ждёшь:' : 'Отдашь:'}</span></span>`);
@@ -191,7 +190,6 @@ async function loadTrades() {
             const sellerSpan = document.createElement('span');
             sellerSpan.innerHTML = `${wantBall.name} <small style="color:#8c96b5">(${isMine ? 'Твой лот' : 'игрок: ' + t.seller_name})</small>`;
             pair.appendChild(sellerSpan);
-
             const btn = document.createElement('button');
             if (isMine || state.isCreator) {
                 btn.className = 'btn-reset';
@@ -205,8 +203,7 @@ async function loadTrades() {
             }
             row.appendChild(pair); row.appendChild(btn); box.appendChild(row);
         });
-        });
-    } catch (e) { box.innerHTML = '<span style="color:#f39c12">Создай таблицу trades в Supabase.</span>'; }
+    } catch (e) { box.innerHTML = `<span style="color:#e74c3c">Ошибка рынка: ${e.message}</span>`; }
 }
 async function syncLeaderboard() {
     if (!DB_URL.startsWith('http') || !DB_KEY || DB_KEY.startsWith('ВСТАВЬ')) return;
