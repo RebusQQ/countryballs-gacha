@@ -25,6 +25,7 @@
         .btn-pull1 { background: #3498db; color: #fff; }
         .btn-pull10 { background: linear-gradient(45deg, #9b59b6, #e74c3c); color: #fff; }
         .btn-sell { background: #f39c12; color: #000; }
+        .btn-info { background: #3a415a; color: #fff; }
         .btn-reset { background: #e74c3c; color: #fff; }
         .btn-refresh { background: #2e344b; color: #fff; padding: 6px 12px; font-size: 0.85rem; }
         .gacha-stage { width: 100%; max-width: 960px; min-height: 220px; background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 25px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 15px; border: 2px dashed #2e344b; }
@@ -67,6 +68,12 @@
         .lb-left { display: flex; align-items: center; gap: 12px; font-weight: bold; }
         .lb-rank { font-size: 1.1rem; width: 32px; color: #ffd700; }
         .lb-score { font-weight: bold; color: #4da6ff; font-size: 1rem; }
+        .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); justify-content: center; align-items: center; z-index: 100; padding: 20px; }
+        .modal-bg.open { display: flex; }
+        .modal-box { background: var(--card); border: 2px solid #3a415a; border-radius: 16px; padding: 22px; max-width: 420px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+        .modal-box h3 { margin: 0 0 15px; display: flex; justify-content: space-between; align-items: center; }
+        .rate-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 8px; background: #272c3f; margin-bottom: 8px; font-weight: bold; font-size: 0.95rem; }
+        .modal-note { font-size: 0.85rem; color: #9aa0a6; margin-top: 12px; line-height: 1.4; }
     </style>
 </head>
 <body>
@@ -83,6 +90,7 @@
             <button class="btn-pull1" id="btn1" onclick="pullGacha(1)">🎲 x1 (100)</button>
             <button class="btn-pull10" id="btn10" onclick="pullGacha(10)">🔥 x10 (900)</button>
             <button class="btn-sell" id="btnSell" onclick="sellDuplicates()">♻️ Продать дубли (+0)</button>
+            <button class="btn-info" onclick="toggleOdds(true)">ℹ️ Шансы</button>
             <button class="btn-reset" onclick="resetProgress()">🗑️ Сброс</button>
         </div>
     </div>
@@ -96,6 +104,13 @@
 <div class="album" id="album"></div>
 <h2><span>🏆 Онлайн таблица лидеров</span><button class="btn-refresh" onclick="loadLeaderboard()">🔄 Обновить рейтинг</button></h2>
 <div class="leaderboard" id="leaderboard"><span style="color:#7f88a8">Загрузка рейтинга...</span></div>
+<div class="modal-bg" id="oddsModal" onclick="if(event.target===this) toggleOdds(false)">
+    <div class="modal-box">
+        <h3><span>ℹ️ Шансы и цены дублей</span><button class="btn-refresh" onclick="toggleOdds(false)">✖</button></h3>
+        <div id="oddsList"></div>
+        <div class="modal-note">🔥 <b>Гарант (Pity):</b> если за 99 круток не выпал шар редкости <b>Mythic</b> или выше, на 100-й крутке <b>Mythic</b> выпадает со 100% вероятностью.</div>
+    </div>
+</div>
 <script src="config.js"></script>
 <script>
 const DB_URL = typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '';
@@ -117,6 +132,9 @@ const BALLS = [
     { id: 'bg', name: 'Болгария', rarity: 'Common', flag: { type: 'h', colors: ['#ffffff', '#00966e', '#d62612'] }, eyes: 'normal' },
     { id: 'hu', name: 'Венгрия', rarity: 'Common', flag: { type: 'h', colors: ['#ce2939', '#ffffff', '#477050'] }, eyes: 'normal' },
     { id: 'cz', name: 'Чехия', rarity: 'Common', flag: { type: 'cz' }, eyes: 'happy' },
+    { id: 'rs', name: 'Сербия', rarity: 'Common', flag: { type: 'rs' }, eyes: 'eyepatch' },
+    { id: 'si', name: 'Словения', rarity: 'Common', flag: { type: 'si' }, eyes: 'happy' },
+    { id: 'me', name: 'Черногория', rarity: 'Common', flag: { type: 'me' }, eyes: 'serious' },
     { id: 'fr', name: 'Франция', rarity: 'Rare', flag: { type: 'v', colors: ['#002395', '#ffffff', '#ed2939'] }, eyes: 'normal', hat: 'beret' },
     { id: 'jp', name: 'Япония', rarity: 'Rare', flag: { type: 'jp' }, eyes: 'happy', hat: 'straw' },
     { id: 'br', name: 'Бразилия', rarity: 'Rare', flag: { type: 'br' }, eyes: 'happy' },
@@ -125,11 +143,13 @@ const BALLS = [
     { id: 'at', name: 'Австрия', rarity: 'Rare', flag: { type: 'h', colors: ['#ed2939', '#ffffff', '#ed2939'] }, eyes: 'normal' },
     { id: 'in', name: 'Индия', rarity: 'Rare', flag: { type: 'in' }, eyes: 'happy' },
     { id: 'gr', name: 'Греция', rarity: 'Rare', flag: { type: 'gr' }, eyes: 'happy' },
+    { id: 'hr', name: 'Хорватия', rarity: 'Rare', flag: { type: 'hr' }, eyes: 'happy' },
     { id: 'no', name: 'Норвегия', rarity: 'Epic', flag: { type: 'dcross', bg: '#ba0c2f', out: '#ffffff', fg: '#00205b' }, eyes: 'serious', hat: 'viking' },
     { id: 'gb', name: 'Британия', rarity: 'Epic', flag: { type: 'uk' }, eyes: 'monocle' },
     { id: 'cn', name: 'Китай', rarity: 'Epic', flag: { type: 'cn' }, eyes: 'serious' },
     { id: 'ca', name: 'Канада', rarity: 'Epic', flag: { type: 'ca' }, eyes: 'happy' },
     { id: 'es', name: 'Испания', rarity: 'Epic', flag: { type: 'es' }, eyes: 'happy' },
+    { id: 'lu', name: 'Люксембург', rarity: 'Epic', flag: { type: 'h', colors: ['#ef3340', '#ffffff', '#00a3e0'] }, eyes: 'happy' },
     { id: 'ch', name: 'Швейцария', rarity: 'Legendary', flag: { type: 'ch' }, eyes: 'happy' },
     { id: 'va', name: 'Ватикан', rarity: 'Legendary', flag: { type: 'va' }, eyes: 'happy' },
     { id: 'ru', name: 'Россия', rarity: 'Mythic', flag: { type: 'h', colors: ['#ffffff', '#0039a6', '#d52b1e'] }, eyes: 'serious', hat: 'ushanka' },
@@ -207,6 +227,34 @@ function drawCountryball(canvas, ball) {
         f.colors.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(i * step, 0, step + 1, h); });
     } else if (f.type === 'solid') {
         ctx.fillStyle = f.color; ctx.fillRect(0, 0, w, h);
+    } else if (f.type === 'rs') {
+        ctx.fillStyle = '#c6363c'; ctx.fillRect(0, 16, w, 23.3);
+        ctx.fillStyle = '#0c4076'; ctx.fillRect(0, 39.3, w, 23.3);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 62.6, w, 23.4);
+        ctx.fillStyle = '#c6363c'; ctx.fillRect(23, 39, 10, 13);
+        ctx.fillStyle = '#edb92e'; ctx.fillRect(24, 35, 8, 4);
+    } else if (f.type === 'si') {
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 16, w, 23.3);
+        ctx.fillStyle = '#003da5'; ctx.fillRect(0, 39.3, w, 23.3);
+        ctx.fillStyle = '#ed1c24'; ctx.fillRect(0, 62.6, w, 23.4);
+        ctx.fillStyle = '#003da5'; ctx.beginPath(); ctx.roundRect(23, 33, 10, 12, 3); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(24, 43); ctx.lineTo(28, 36); ctx.lineTo(32, 43); ctx.fill();
+    } else if (f.type === 'me') {
+        ctx.fillStyle = '#d4af37'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#c40308'; ctx.fillRect(16, 20, 62, 62);
+        ctx.fillStyle = '#d4af37'; ctx.beginPath(); ctx.arc(47, 53, 11, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#1e5b96'; ctx.fillRect(43, 50, 8, 7);
+    } else if (f.type === 'hr') {
+        ctx.fillStyle = '#ff0000'; ctx.fillRect(0, 16, w, 23.3);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 39.3, w, 23.3);
+        ctx.fillStyle = '#171796'; ctx.fillRect(0, 62.6, w, 23.4);
+        ctx.fillStyle = '#0093dd'; ctx.fillRect(41, 35, 12, 4);
+        for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+                ctx.fillStyle = (r + c) % 2 === 0 ? '#ff0000' : '#ffffff';
+                ctx.fillRect(41 + c * 4, 39 + r * 4, 4, 4);
+            }
+        }
     } else if (f.type === 'cz') {
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 16, w, 35);
         ctx.fillStyle = '#d7141a'; ctx.fillRect(0, 51, w, 35);
@@ -262,10 +310,7 @@ function drawCountryball(canvas, ball) {
         ctx.fillStyle = '#ffffff'; ctx.fillRect(42, 54, 1.8, 1.8); ctx.fillRect(49, 57, 1.8, 1.8); ctx.fillRect(54, 53, 1.8, 1.8);
         ctx.restore();
     } else if (f.type === 'gr') {
-        for (let i = 0; i < 9; i++) {
-            ctx.fillStyle = i % 2 === 0 ? '#0d5eaf' : '#ffffff';
-            ctx.fillRect(0, 16 + i * 7.8, w, 7.9);
-        }
+        for (let i = 0; i < 9; i++) { ctx.fillStyle = i % 2 === 0 ? '#0d5eaf' : '#ffffff'; ctx.fillRect(0, 16 + i * 7.8, w, 7.9); }
         ctx.fillStyle = '#0d5eaf'; ctx.fillRect(12, 16, 36, 39);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(27, 16, 6, 39); ctx.fillRect(12, 32, 36, 6);
     } else if (f.type === 'ca') {
@@ -319,19 +364,36 @@ function drawCountryball(canvas, ball) {
     ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 35, 0, Math.PI * 2); ctx.stroke();
     if (ball.hat) drawHat(ctx, ball.hat);
     if (ball.eyes === 'sunglasses') {
-        ctx.fillStyle = '#111'; ctx.beginPath(); ctx.roundRect(26, 38, 20, 13, 3); ctx.roundRect(49, 38, 20, 13, 3); ctx.fill(); ctx.fillRect(45, 41, 5, 3);
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.roundRect(26, 38, 20, 13, 3); ctx.roundRect(49, 38, 20, 13, 3); ctx.fill(); ctx.fillRect(45, 41, 5, 3);
+    } else if (ball.eyes === 'eyepatch') {
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(22, 33); ctx.lineTo(48, 52); ctx.stroke();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(36, 45, 9, 0, Math.PI2); ctx.fill();
+    drawEye(ctx, 58, 45, 8, 'serious');
     } else {
-        drawEye(ctx, 36, 45, 8, ball.eyes); drawEye(ctx, 58, 45, 8, ball.eyes);
-        if (ball.eyes === 'monocle') { ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(58, 45, 10, 0, Math.PI*2); ctx.stroke(); }
+    drawEye(ctx, 36, 45, 8, ball.eyes); drawEye(ctx, 58, 45, 8, ball.eyes);
+    if (ball.eyes === 'monocle') { ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(58, 45, 10, 0, Math.PI2); ctx.stroke(); }
     }
     ctx.restore();
-}
+    }
 function drawEye(ctx, x, y, r, mood) {
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#111111'; ctx.lineWidth = 2; ctx.beginPath();
     if (mood === 'happy') ctx.arc(x, y + 2, r, Math.PI, 0);
     else ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
     if (mood === 'serious') { ctx.beginPath(); ctx.moveTo(x - r, y - 3); ctx.lineTo(x + r, y - 3); ctx.stroke(); }
+}
+function toggleOdds(show) {
+    const modal = document.getElementById('oddsModal');
+    if (show) {
+        const list = document.getElementById('oddsList'); list.innerHTML = '';
+        RATES.forEach(r => {
+            const pct = +(r.chance * 100).toFixed(2);
+            const row = document.createElement('div'); row.className = 'rate-row';
+            row.innerHTML = `<span>${r.rarity}</span><span>🎲 ${pct}% &nbsp;|&nbsp; ♻️ +${SELL_PRICES[r.rarity]} 💰</span>`;
+            list.appendChild(row);
+        });
+        modal.classList.add('open');
+    } else { modal.classList.remove('open'); }
 }
 async function syncLeaderboard() {
     if (!DB_URL.startsWith('http') || !DB_KEY || DB_KEY.startsWith('ВСТАВЬ')) return;
