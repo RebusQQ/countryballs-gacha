@@ -4,83 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Countryballs Gacha</title>
-    <style>
-        :root { --bg: #12141d; --card: #1e2230; --text: #f0f2f8; --common: #9aa0a6; --rare: #4da6ff; --epic: #b366ff; --legendary: #ffaa00; --mythic: #ff3355; }
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        header { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 15px 25px; border-radius: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); flex-wrap: wrap; gap: 15px; }
-        .header-left { display: flex; flex-direction: column; gap: 10px; flex: 1; }
-        .stats { font-size: 1.05rem; font-weight: bold; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-        .coins { color: #ffd700; }
-        .pity-badge { background: rgba(255, 51, 85, 0.15); border: 1px solid var(--mythic); color: #ff8095; padding: 3px 10px; border-radius: 8px; font-size: 0.85rem; }
-        .nick-input { background: #12141d; border: 1px solid #3a415a; color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 0.9rem; width: 145px; font-weight: bold; }
-        .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-        .avatar-box { display: flex; flex-direction: column; align-items: center; background: #272c3f; padding: 8px 12px; border-radius: 14px; border: 2px solid #3a415a; cursor: pointer; transition: transform 0.15s, border-color 0.2s; min-width: 95px; }
-        .avatar-box:hover { transform: scale(1.04); border-color: #6c78a6; }
-        .avatar-label { font-size: 0.72rem; color: #9aa0a6; margin-top: 2px; font-weight: bold; }
-        button { border: none; padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: bold; cursor: pointer; transition: transform 0.1s, opacity 0.2s; }
-        button:active { transform: scale(0.95); }
-        button:disabled { opacity: 0.4; cursor: not-allowed; }
-        .btn-work { background: #2ecc71; color: #000; }
-        .btn-pull1 { background: #3498db; color: #fff; }
-        .btn-pull10 { background: linear-gradient(45deg, #9b59b6, #e74c3c); color: #fff; }
-        .btn-sell { background: #f39c12; color: #000; }
-        .btn-info { background: #3a415a; color: #fff; }
-        .btn-reset { background: #e74c3c; color: #fff; }
-        .btn-refresh { background: #2e344b; color: #fff; padding: 6px 12px; font-size: 0.85rem; }
-        .gacha-stage { width: 100%; max-width: 960px; min-height: 220px; background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 25px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 15px; border: 2px dashed #2e344b; }
-        .drop-card { background: #272c3f; border-radius: 12px; padding: 12px; width: 130px; text-align: center; animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; border: 2px solid transparent; }
-        .drop-card.Legendary { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, glowOrange 1.6s infinite alternate; }
-        .drop-card.Mythic { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, glowRed 1.3s infinite alternate; }
-        .drop-card.Divine { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, glowRainbow 2.5s linear infinite; }
-        @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-        @keyframes glowOrange { 0% { box-shadow: 0 0 12px rgba(255,140,0,0.6), inset 0 0 8px rgba(255,140,0,0.2); } 100% { box-shadow: 0 0 28px rgba(255,165,0,1), inset 0 0 14px rgba(255,165,0,0.4); } }
-        @keyframes glowRed { 0% { box-shadow: 0 0 14px rgba(255,30,60,0.75), inset 0 0 10px rgba(255,30,60,0.25); } 100% { box-shadow: 0 0 34px rgba(255,30,60,1), inset 0 0 18px rgba(255,30,60,0.5); } }
-        @keyframes glowRainbow {
-            0% { border-color: #ff0055; box-shadow: 0 0 22px #ff0055, inset 0 0 12px rgba(255,0,85,0.4); }
-            20% { border-color: #ff9900; box-shadow: 0 0 26px #ff9900, inset 0 0 12px rgba(255,153,0,0.4); }
-            40% { border-color: #ffee00; box-shadow: 0 0 26px #ffee00, inset 0 0 12px rgba(255,238,0,0.4); }
-            60% { border-color: #00ff88; box-shadow: 0 0 26px #00ff88, inset 0 0 12px rgba(0,255,136,0.4); }
-            80% { border-color: #00ccff; box-shadow: 0 0 26px #00ccff, inset 0 0 12px rgba(0,204,255,0.4); }
-            100% { border-color: #cc00ff; box-shadow: 0 0 22px #cc00ff, inset 0 0 12px rgba(204,0,255,0.4); }
-        }
-        h2 { width: 100%; max-width: 960px; margin: 15px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        h2 small { font-size: 0.85rem; color: #8c96b5; font-weight: normal; }
-        .album { width: 100%; max-width: 960px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; margin-bottom: 30px; }
-        .ball-slot { background: var(--card); border-radius: 12px; padding: 15px 10px; text-align: center; border: 2px solid #2a2f42; position: relative; transition: transform 0.15s; }
-        .ball-slot:not(.locked) { cursor: pointer; }
-        .ball-slot:not(.locked):hover { transform: translateY(-3px); }
-        .ball-slot.locked { opacity: 0.35; filter: grayscale(100%); }
-        .ball-slot.selected-ava { outline: 3px solid #2ecc71; outline-offset: 2px; }
-        .count-badge { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); padding: 2px 7px; border-radius: 8px; font-size: 0.8rem; }
-        .ava-badge { position: absolute; top: 8px; left: 8px; background: #2ecc71; color: #000; padding: 2px 6px; border-radius: 6px; font-size: 0.7rem; font-weight: bold; }
-        .rarity-tag { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; margin-top: 6px; font-weight: bold; text-transform: uppercase; }
-        .Common { border-color: var(--common) !important; } .Common .rarity-tag { background: var(--common); color: #000; }
-        .Rare { border-color: var(--rare) !important; } .Rare .rarity-tag { background: var(--rare); color: #000; }
-        .Epic { border-color: var(--epic) !important; } .Epic .rarity-tag { background: var(--epic); color: #fff; }
-        .Legendary { border-color: var(--legendary) !important; box-shadow: 0 0 14px rgba(255,140,0,0.45); } .Legendary .rarity-tag { background: var(--legendary); color: #000; }
-        .Mythic { border-color: var(--mythic) !important; box-shadow: 0 0 18px rgba(255,30,60,0.65); } .Mythic .rarity-tag { background: linear-gradient(45deg, #ff3355, #ff9900); color: #fff; }
-        .Divine { animation: glowRainbow 2.5s linear infinite; } .Divine .rarity-tag { background: linear-gradient(90deg, #ff0055, #ffaa00, #00ff88, #00ccff, #cc00ff); color: #fff; text-shadow: 0 1px 2px #000; }
-        .ball-name { font-weight: bold; margin-top: 8px; font-size: 0.95rem; }
-        .leaderboard { width: 100%; max-width: 960px; background: var(--card); border-radius: 16px; padding: 15px 20px; display: flex; flex-direction: column; gap: 10px; }
-        .lb-row { display: flex; align-items: center; justify-content: space-between; background: #272c3f; padding: 8px 15px; border-radius: 12px; gap: 12px; }
-        .lb-row.me { border: 2px solid #2ecc71; background: #23332d; }
-        .lb-left { display: flex; align-items: center; gap: 12px; font-weight: bold; }
-        .lb-rank { font-size: 1.1rem; width: 32px; color: #ffd700; }
-        .lb-score { font-weight: bold; color: #4da6ff; font-size: 1rem; }
-        .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); justify-content: center; align-items: center; z-index: 100; padding: 20px; }
-        .modal-bg.open { display: flex; }
-        .modal-box { background: var(--card); border: 2px solid #3a415a; border-radius: 16px; padding: 22px; max-width: 420px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
-        .modal-box h3 { margin: 0 0 15px; display: flex; justify-content: space-between; align-items: center; }
-        .rate-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 8px; background: #272c3f; margin-bottom: 8px; font-weight: bold; font-size: 0.95rem; }
-        .modal-note { font-size: 0.85rem; color: #9aa0a6; margin-top: 12px; line-height: 1.4; }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
     <div class="header-left">
         <div class="stats">
             <span>👤 <input type="text" id="nickInput" class="nick-input" maxlength="16" placeholder="Твой ник" onchange="changeNick(this.value)"></span>
+            <span id="creatorHeaderBadge" class="creator-tag" style="display:none">👑 Создатель</span>
+            <button class="btn-refresh" style="padding:4px 8px" onclick="unlockCreator()" title="Вход для создателя">🔑</button>
             <span>💰 <span class="coins" id="coins">500</span></span>
             <span>🌍 <span id="collected">0</span>/<span id="total">0</span></span>
             <span class="pity-badge">🔥 До Mythic: <span id="pityLeft">100</span></span>
@@ -93,6 +25,12 @@
             <button class="btn-info" onclick="toggleOdds(true)">ℹ️ Шансы</button>
             <button class="btn-reset" onclick="resetProgress()">🗑️ Сброс</button>
         </div>
+        <div class="admin-bar" id="adminBar">
+            <span style="color:#ffd700;font-weight:bold;font-size:0.85rem">👑 Панель Создателя:</span>
+            <button class="btn-admin" onclick="adminCoins()">+10 000 💰</button>
+            <select id="adminBallSelect" class="trade-select" style="padding:5px 8px;font-size:0.82rem"></select>
+            <button class="btn-admin" onclick="adminGiveBall()">🎁 Выдать шар</button>
+        </div>
     </div>
     <div class="avatar-box" onclick="scrollToAlbum()" title="Нажми на любой открытый шар в альбоме, чтобы поставить на аватарку">
         <canvas id="avatarCanvas" width="64" height="64"></canvas>
@@ -101,9 +39,19 @@
 </header>
 <div class="gacha-stage" id="stage"><span style="color:#7f88a8">Нажми «Крутка», чтобы выбить свой первый Countryball!</span></div>
 <h2><span>📖 Альбом коллекции</span><small>Нажми на открытый шар, чтобы поставить на аватарку</small></h2>
+<div class="filter-bar" id="filterBar"></div>
 <div class="album" id="album"></div>
+<h2><span>🤝 Рынок обменов</span><button class="btn-refresh" onclick="loadTrades()">🔄 Обновить рынок</button></h2>
+<div class="panel-box">
+    <div class="trade-form">
+        <span>Отдаю:</span><select id="offerSelect" class="trade-select"></select>
+        <span>Хочу:</span><select id="wantSelect" class="trade-select"></select>
+        <button class="btn-work" id="btnCreateTrade" onclick="createTrade()">➕ Выставить лот</button>
+    </div>
+    <div id="tradesList"><span style="color:#7f88a8">Загрузка предложений...</span></div>
+</div>
 <h2><span>🏆 Онлайн таблица лидеров</span><button class="btn-refresh" onclick="loadLeaderboard()">🔄 Обновить рейтинг</button></h2>
-<div class="leaderboard" id="leaderboard"><span style="color:#7f88a8">Загрузка рейтинга...</span></div>
+<div class="panel-box" id="leaderboard"><span style="color:#7f88a8">Загрузка рейтинга...</span></div>
 <div class="modal-bg" id="oddsModal" onclick="if(event.target===this) toggleOdds(false)">
     <div class="modal-box">
         <h3><span>ℹ️ Шансы и цены дублей</span><button class="btn-refresh" onclick="toggleOdds(false)">✖</button></h3>
@@ -112,296 +60,148 @@
     </div>
 </div>
 <script src="config.js"></script>
+<script src="flags.js"></script>
 <script>
 const DB_URL = typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '';
 const DB_KEY = typeof SUPABASE_KEY !== 'undefined' ? SUPABASE_KEY : '';
-
-const BALLS = [
-    { id: 'pl', name: 'Польша', rarity: 'Common', flag: { type: 'h', colors: ['#ffffff', '#dc143c'] }, eyes: 'normal' },
-    { id: 'tr', name: 'Турция', rarity: 'Common', flag: { type: 'tr' }, eyes: 'serious' },
-    { id: 'de', name: 'Германия', rarity: 'Common', flag: { type: 'h', colors: ['#000000', '#dd0000', '#ffce00'] }, eyes: 'serious' },
-    { id: 'ua', name: 'Украина', rarity: 'Common', flag: { type: 'h', colors: ['#0057b7', '#ffd700'] }, eyes: 'normal' },
-    { id: 'it', name: 'Италия', rarity: 'Common', flag: { type: 'v', colors: ['#009246', '#ffffff', '#ce2b37'] }, eyes: 'happy' },
-    { id: 'be', name: 'Бельгия', rarity: 'Common', flag: { type: 'v', colors: ['#000000', '#fdda24', '#ef3340'] }, eyes: 'happy' },
-    { id: 'ee', name: 'Эстония', rarity: 'Common', flag: { type: 'h', colors: ['#0072ce', '#000000', '#ffffff'] }, eyes: 'normal' },
-    { id: 'lv', name: 'Латвия', rarity: 'Common', flag: { type: 'lv' }, eyes: 'normal' },
-    { id: 'lt', name: 'Литва', rarity: 'Common', flag: { type: 'h', colors: ['#fdb913', '#006a44', '#c1272d'] }, eyes: 'happy' },
-    { id: 'ro', name: 'Румыния', rarity: 'Common', flag: { type: 'v', colors: ['#002b7f', '#fcd116', '#ce1126'] }, eyes: 'happy' },
-    { id: 'ie', name: 'Ирландия', rarity: 'Common', flag: { type: 'v', colors: ['#169b62', '#ffffff', '#ff883e'] }, eyes: 'happy' },
-    { id: 'nl', name: 'Нидерланды', rarity: 'Common', flag: { type: 'h', colors: ['#ae1c28', '#ffffff', '#21468b'] }, eyes: 'happy' },
-    { id: 'bg', name: 'Болгария', rarity: 'Common', flag: { type: 'h', colors: ['#ffffff', '#00966e', '#d62612'] }, eyes: 'normal' },
-    { id: 'hu', name: 'Венгрия', rarity: 'Common', flag: { type: 'h', colors: ['#ce2939', '#ffffff', '#477050'] }, eyes: 'normal' },
-    { id: 'cz', name: 'Чехия', rarity: 'Common', flag: { type: 'cz' }, eyes: 'happy' },
-    { id: 'rs', name: 'Сербия', rarity: 'Common', flag: { type: 'rs' }, eyes: 'normal' },
-    { id: 'si', name: 'Словения', rarity: 'Common', flag: { type: 'si' }, eyes: 'happy' },
-    { id: 'me', name: 'Черногория', rarity: 'Common', flag: { type: 'me' }, eyes: 'serious' },
-    { id: 'fi', name: 'Финляндия', rarity: 'Common', flag: { type: 'cross', bg: '#ffffff', fg: '#003580' }, eyes: 'normal' },
-    { id: 'fr', name: 'Франция', rarity: 'Rare', flag: { type: 'v', colors: ['#002395', '#ffffff', '#ed2939'] }, eyes: 'normal', hat: 'beret' },
-    { id: 'jp', name: 'Япония', rarity: 'Rare', flag: { type: 'jp' }, eyes: 'happy', hat: 'straw' },
-    { id: 'br', name: 'Бразилия', rarity: 'Rare', flag: { type: 'br' }, eyes: 'happy' },
-    { id: 'se', name: 'Швеция', rarity: 'Rare', flag: { type: 'cross', bg: '#006aa7', fg: '#fecc02' }, eyes: 'normal' },
-    { id: 'kz', name: 'Казахстан', rarity: 'Rare', flag: { type: 'kz' }, eyes: 'serious' },
-    { id: 'at', name: 'Австрия', rarity: 'Rare', flag: { type: 'h', colors: ['#ed2939', '#ffffff', '#ed2939'] }, eyes: 'normal' },
-    { id: 'in', name: 'Индия', rarity: 'Rare', flag: { type: 'in' }, eyes: 'happy' },
-    { id: 'gr', name: 'Греция', rarity: 'Rare', flag: { type: 'gr' }, eyes: 'happy' },
-    { id: 'hr', name: 'Хорватия', rarity: 'Rare', flag: { type: 'hr' }, eyes: 'happy' },
-    { id: 'no', name: 'Норвегия', rarity: 'Epic', flag: { type: 'dcross', bg: '#ba0c2f', out: '#ffffff', fg: '#00205b' }, eyes: 'serious', hat: 'viking' },
-    { id: 'gb', name: 'Британия', rarity: 'Epic', flag: { type: 'uk' }, eyes: 'monocle' },
-    { id: 'cn', name: 'Китай', rarity: 'Epic', flag: { type: 'cn' }, eyes: 'serious' },
-    { id: 'ca', name: 'Канада', rarity: 'Epic', flag: { type: 'ca' }, eyes: 'happy' },
-    { id: 'es', name: 'Испания', rarity: 'Epic', flag: { type: 'es' }, eyes: 'happy' },
-    { id: 'lu', name: 'Люксембург', rarity: 'Epic', flag: { type: 'h', colors: ['#ef3340', '#ffffff', '#00a3e0'] }, eyes: 'happy' },
-    { id: 'ch', name: 'Швейцария', rarity: 'Legendary', flag: { type: 'ch' }, eyes: 'happy' },
-    { id: 'va', name: 'Ватикан', rarity: 'Legendary', flag: { type: 'va' }, eyes: 'happy' },
-    { id: 'ru', name: 'Россия', rarity: 'Mythic', flag: { type: 'h', colors: ['#ffffff', '#0039a6', '#d52b1e'] }, eyes: 'serious', hat: 'ushanka' },
-    { id: 'us', name: 'США', rarity: 'Mythic', flag: { type: 'us' }, eyes: 'sunglasses' },
-    { id: 'aq', name: 'Антарктида', rarity: 'Divine', flag: { type: 'aq' }, eyes: 'happy', hat: 'earmuffs' }
-];
-const DEFAULT_BALL = { id: 'none', name: 'Нет шара', flag: { type: 'solid', color: '#6b7280' }, eyes: 'normal' };
+const CREATOR_PASS = typeof ADMIN_SECRET !== 'undefined' ? ADMIN_SECRET : '';
+const CREATOR_SUFFIX = ' [Создатель 👑]';
 const RATES = [
     { rarity: 'Divine', chance: 0.001 }, { rarity: 'Mythic', chance: 0.014 },
     { rarity: 'Legendary', chance: 0.045 }, { rarity: 'Epic', chance: 0.14 },
     { rarity: 'Rare', chance: 0.30 }, { rarity: 'Common', chance: 0.50 }
 ];
-const SELL_PRICES = { Common: 25, Rare: 60, Epic: 150, Legendary: 400, Mythic: 1000, Divine: 5000 };
+const SELL_PRICES = { Common: 15, Rare: 30, Epic: 75, Legendary: 200, Mythic: 500, Divine: 2500 };
+let currentFilter = 'All';
 let saved = JSON.parse(localStorage.getItem('cb_gacha_save')) || {};
 let state = {
     playerId: saved.playerId || ('p_' + Math.random().toString(36).slice(2, 11)),
-    nickname: saved.nickname || ('Игрок #' + Math.floor(1000 + Math.random() * 9000)),
-    coins: saved.coins ?? 500, inventory: saved.inventory || {}, pity: saved.pity || 0, avatar: saved.avatar || null
+    nickname: (saved.nickname || ('Игрок #' + Math.floor(1000 + Math.random() * 9000))).replace(/\[?создател[^\]]*\]?/gi, '').trim(),
+    coins: saved.coins ?? 500, inventory: saved.inventory || {}, pity: saved.pity || 0, avatar: saved.avatar || null,
+    isCreator: Boolean(saved.isCreator && CREATOR_PASS)
 };
 function save() { localStorage.setItem('cb_gacha_save', JSON.stringify(state)); }
-function drawStar(ctx, cx, cy, r, color = '#ffde00') {
-    ctx.fillStyle = color; ctx.beginPath();
-    for (let i = 0; i < 5; i++) {
-        ctx.lineTo(cx + r * Math.cos((18 + i * 72) * Math.PI / 180), cy - r * Math.sin((18 + i * 72) * Math.PI / 180));
-        ctx.lineTo(cx + (r * 0.4) * Math.cos((54 + i * 72) * Math.PI / 180), cy - (r * 0.4) * Math.sin((54 + i * 72) * Math.PI / 180));
+function getFullNick() { return state.nickname + (state.isCreator ? CREATOR_SUFFIX : ''); }
+function dbHeaders(extra = {}) { return Object.assign({ 'apikey': DB_KEY, 'Authorization': `Bearer ${DB_KEY}`, 'Content-Type': 'application/json' }, extra); }
+
+function unlockCreator() {
+    if (!CREATOR_PASS) { alert('Добавь const ADMIN_SECRET = "твой_пароль"; в файл config.js!'); return; }
+    if (state.isCreator) {
+        if (confirm('Выйти из режима Создателя?')) { state.isCreator = false; save(); updateUI(); syncLeaderboard(); loadTrades(); }
+        return;
     }
-    ctx.closePath(); ctx.fill();
+    const code = prompt('Введи секретный код Создателя:');
+    if (code === CREATOR_PASS) { state.isCreator = true; save(); updateUI(); syncLeaderboard(); loadTrades(); }
+    else if (code !== null) { alert('Неверный код!'); }
 }
-function drawHat(ctx, hat) {
-    ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
-    if (hat === 'ushanka') {
-        ctx.fillStyle = '#5c4033';
-        ctx.beginPath(); ctx.roundRect(10, 26, 13, 30, 5); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(71, 26, 13, 30, 5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#6e4e3e'; ctx.beginPath(); ctx.roundRect(14, 6, 66, 22, 10); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#8b634e'; ctx.beginPath(); ctx.roundRect(18, 12, 58, 16, 6); ctx.fill(); ctx.stroke();
-        drawStar(ctx, 47, 20, 5.5, '#d52b1e');
-    } else if (hat === 'beret') {
-        ctx.save(); ctx.translate(45, 16); ctx.rotate(-0.22);
-        ctx.fillStyle = '#1b1d26';
-        ctx.beginPath(); ctx.ellipse(0, 0, 25, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(2, -13); ctx.stroke();
-        ctx.restore();
-    } else if (hat === 'straw') {
-        ctx.fillStyle = '#e5c158';
-        ctx.beginPath(); ctx.moveTo(8, 24); ctx.lineTo(47, 4); ctx.lineTo(86, 24); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#c83e37'; ctx.fillRect(28, 17, 38, 4);
-    } else if (hat === 'viking') {
-        ctx.fillStyle = '#f5f0e1';
-        ctx.beginPath(); ctx.moveTo(21, 18); ctx.quadraticCurveTo(6, 12, 11, 2); ctx.quadraticCurveTo(16, 10, 25, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(73, 18); ctx.quadraticCurveTo(88, 12, 83, 2); ctx.quadraticCurveTo(78, 10, 69, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#7f8c8d';
-        ctx.beginPath(); ctx.arc(47, 24, 28, Math.PI, 0); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#bdc3c7'; ctx.fillRect(19, 20, 56, 5); ctx.strokeRect(19, 20, 56, 5);
-    } else if (hat === 'earmuffs') {
-        ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(47, 48, 37, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
-        ctx.lineWidth = 2.5; ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(11, 48, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.arc(83, 48, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
-}
-function drawCountryball(canvas, ball) {
-    const ctx = canvas.getContext('2d');
-    const w = 94, h = 94;
-    ctx.save();
-    ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
-    ctx.clearRect(0, 0, w, h); ctx.save();
-    ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 35, 0, Math.PI * 2); ctx.clip();
-    const f = ball.flag;
-    if (f.type === 'h') {
-        const step = 70 / f.colors.length;
-        f.colors.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, 16 + i * step, w, step + 1); });
-    } else if (f.type === 'v') {
-        const step = w / f.colors.length;
-        f.colors.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(i * step, 0, step + 1, h); });
-    } else if (f.type === 'solid') {
-        ctx.fillStyle = f.color; ctx.fillRect(0, 0, w, h);
-    } else if (f.type === 'rs') {
-        ctx.fillStyle = '#c6363c'; ctx.fillRect(0, 16, w, 23.3);
-        ctx.fillStyle = '#0c4076'; ctx.fillRect(0, 39.3, w, 23.3);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 62.6, w, 23.4);
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.moveTo(22, 41); ctx.lineTo(34, 41); ctx.lineTo(34, 52); ctx.lineTo(28, 57); ctx.lineTo(22, 52); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#c6363c';
-        ctx.beginPath(); ctx.moveTo(23.5, 42.5); ctx.lineTo(32.5, 42.5); ctx.lineTo(32.5, 51.5); ctx.lineTo(28, 55.5); ctx.lineTo(23.5, 51.5); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(27, 43, 2, 10); ctx.fillRect(24, 46, 8, 2);
-        ctx.fillStyle = '#edb92e';
-        ctx.beginPath(); ctx.moveTo(23, 41); ctx.lineTo(25, 36); ctx.lineTo(28, 39); ctx.lineTo(31, 36); ctx.lineTo(33, 41); ctx.closePath(); ctx.fill();
-    } else if (f.type === 'si') {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 16, w, 23.3);
-        ctx.fillStyle = '#003da5'; ctx.fillRect(0, 39.3, w, 23.3);
-        ctx.fillStyle = '#ed1c24'; ctx.fillRect(0, 62.6, w, 23.4);
-        ctx.fillStyle = '#003da5'; ctx.beginPath(); ctx.roundRect(23, 33, 10, 12, 3); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(24, 43); ctx.lineTo(28, 36); ctx.lineTo(32, 43); ctx.fill();
-    } else if (f.type === 'me') {
-        ctx.fillStyle = '#c40308'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#d4af37';
-        ctx.beginPath(); ctx.moveTo(42, 42); ctx.lineTo(52, 42); ctx.lineTo(57, 51); ctx.lineTo(47, 63); ctx.lineTo(37, 51); ctx.closePath(); ctx.fill();
-        ctx.fillRect(42, 38, 4, 4); ctx.fillRect(48, 38, 4, 4); ctx.fillRect(44, 34, 6, 3);
-        ctx.fillStyle = '#1e5b96'; ctx.fillRect(43, 47, 8, 7);
-        ctx.fillStyle = '#2e8b57'; ctx.fillRect(43, 54, 8, 3);
-    } else if (f.type === 'hr') {
-        ctx.fillStyle = '#ff0000'; ctx.fillRect(0, 16, w, 23.3);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 39.3, w, 23.3);
-        ctx.fillStyle = '#171796'; ctx.fillRect(0, 62.6, w, 23.4);
-        ctx.fillStyle = '#0093dd'; ctx.fillRect(41, 35, 12, 4);
-        for (let r = 0; r < 3; r++) {
-            for (let c = 0; c < 3; c++) {
-                ctx.fillStyle = (r + c) % 2 === 0 ? '#ff0000' : '#ffffff';
-                ctx.fillRect(41 + c * 4, 39 + r * 4, 4, 4);
-            }
-        }
-    } else if (f.type === 'cz') {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 16, w, 35);
-        ctx.fillStyle = '#d7141a'; ctx.fillRect(0, 51, w, 35);
-        ctx.fillStyle = '#11457e';
-        ctx.beginPath(); ctx.moveTo(12, 16); ctx.lineTo(47, 51); ctx.lineTo(12, 86); ctx.closePath(); ctx.fill();
-    } else if (f.type === 'es') {
-        ctx.fillStyle = '#aa151b'; ctx.fillRect(0, 16, w, 18); ctx.fillRect(0, 68, w, 18);
-        ctx.fillStyle = '#f1bf00'; ctx.fillRect(0, 34, w, 34);
-        ctx.fillStyle = '#aa151b'; ctx.fillRect(26, 44, 10, 13);
-        ctx.fillStyle = '#f1bf00'; ctx.fillRect(29, 47, 4, 7);
-        ctx.fillStyle = '#7f8c8d'; ctx.fillRect(23, 43, 2, 15); ctx.fillRect(37, 43, 2, 15);
-    } else if (f.type === 'aq') {
-        ctx.fillStyle = '#3a75c4'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(35, 42); ctx.lineTo(41, 35); ctx.lineTo(52, 34); ctx.lineTo(62, 41);
-        ctx.lineTo(64, 53); ctx.lineTo(58, 64); ctx.lineTo(48, 67); ctx.lineTo(39, 63);
-        ctx.lineTo(33, 56); ctx.lineTo(29, 50); ctx.lineTo(34, 47); ctx.closePath(); ctx.fill();
-    } else if (f.type === 'lv') {
-        ctx.fillStyle = '#9e3039'; ctx.fillRect(0, 16, w, 28); ctx.fillRect(0, 58, w, 28);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 44, w, 14);
-    }
-    else if (f.type === 'in') {
-        ctx.fillStyle = '#ff9933'; ctx.fillRect(0, 16, w, 23.3);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 39.3, w, 23.3);
-        ctx.fillStyle = '#138808'; ctx.fillRect(0, 62.6, w, 23.4);
-        ctx.strokeStyle = '#000080'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(w/2, 51, 9.5, 0, Math.PI*2); ctx.stroke();
-        ctx.fillStyle = '#000080'; ctx.beginPath(); ctx.arc(w/2, 51, 2, 0, Math.PI*2); ctx.fill();
-        ctx.lineWidth = 0.8;
-        for (let i = 0; i < 24; i++) {
-            const ang = (i * 15) * Math.PI / 180;
-            ctx.beginPath(); ctx.moveTo(w/2, 51); ctx.lineTo(w/2 + 9.5 * Math.cos(ang), 51 + 9.5 * Math.sin(ang)); ctx.stroke();
-        }
-    } else if (f.type === 'kz') {
-        ctx.fillStyle = '#00afca'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#fec50c';
-        for (let y = 22; y <= 76; y += 9) { ctx.fillRect(16, y, 4, 5); ctx.fillRect(20, y + 3, 3, 4); }
-        ctx.beginPath(); ctx.arc(51, 49, 10, 0, Math.PI*2); ctx.fill();
-        ctx.strokeStyle = '#fec50c'; ctx.lineWidth = 1.4;
-        for (let i = 0; i < 16; i++) {
-            const a = (i * 22.5) * Math.PI / 180;
-            ctx.beginPath(); ctx.moveTo(51 + 11 * Math.cos(a), 49 + 11 * Math.sin(a)); ctx.lineTo(51 + 15 * Math.cos(a), 49 + 15 * Math.sin(a)); ctx.stroke();
-        }
-        ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(51, 56, 13, 0.25, Math.PI - 0.25); ctx.stroke();
-    } else if (f.type === 'br') {
-        ctx.fillStyle = '#009c3b'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#ffdf00';
-        ctx.beginPath(); ctx.moveTo(w/2, 20); ctx.lineTo(w-14, h/2+4); ctx.lineTo(w/2, h-12); ctx.lineTo(14, h/2+4); ctx.closePath(); ctx.fill();
-        ctx.save(); ctx.beginPath(); ctx.arc(w/2, h/2+4, 14, 0, Math.PI*2); ctx.clip();
-        ctx.fillStyle = '#002776'; ctx.fillRect(30, 35, 34, 34);
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.arc(43, 62, 18, -Math.PI*0.72, -Math.PI*0.18); ctx.stroke();
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(42, 54, 1.8, 1.8); ctx.fillRect(49, 57, 1.8, 1.8); ctx.fillRect(54, 53, 1.8, 1.8);
-        ctx.restore();
-    } else if (f.type === 'gr') {
-        for (let i = 0; i < 9; i++) { ctx.fillStyle = i % 2 === 0 ? '#0d5eaf' : '#ffffff'; ctx.fillRect(0, 16 + i * 7.8, w, 7.9); }
-        ctx.fillStyle = '#0d5eaf'; ctx.fillRect(12, 16, 36, 39);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(27, 16, 6, 39); ctx.fillRect(12, 32, 36, 6);
-    } else if (f.type === 'ca') {
-        ctx.fillStyle = '#d80621'; ctx.fillRect(0, 0, 29, h); ctx.fillRect(w - 29, 0, 29, h);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(29, 0, w - 58, h);
-        ctx.fillStyle = '#d80621';
-        ctx.beginPath();
-        ctx.moveTo(47, 36); ctx.lineTo(49, 43); ctx.lineTo(54, 41); ctx.lineTo(52, 47);
-        ctx.lineTo(57, 48); ctx.lineTo(51, 53); ctx.lineTo(52, 56); ctx.lineTo(48, 56);
-        ctx.lineTo(48, 63); ctx.lineTo(46, 63); ctx.lineTo(46, 56); ctx.lineTo(42, 56);
-        ctx.lineTo(43, 53); ctx.lineTo(37, 48); ctx.lineTo(42, 47); ctx.lineTo(40, 41);
-        ctx.lineTo(45, 43); ctx.closePath(); ctx.fill();
-    } else if (f.type === 'tr') {
-        ctx.fillStyle = '#e30a17'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(38, 51, 13, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle = '#e30a17'; ctx.beginPath(); ctx.arc(42, 51, 10.5, 0, Math.PI*2); ctx.fill();
-        drawStar(ctx, 56, 51, 6, '#ffffff');
-    } else if (f.type === 'jp') {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#bc002d'; ctx.beginPath(); ctx.arc(w/2, h/2 + 4, 14, 0, Math.PI*2); ctx.fill();
-    } else if (f.type === 'cross') {
-        ctx.fillStyle = f.bg; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = f.fg; ctx.fillRect(32, 0, 10, h); ctx.fillRect(0, 44, w, 10);
-    } else if (f.type === 'dcross') {
-        ctx.fillStyle = f.bg; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = f.out; ctx.fillRect(30, 0, 14, h); ctx.fillRect(0, 42, w, 14);
-        ctx.fillStyle = f.fg; ctx.fillRect(33, 0, 8, h); ctx.fillRect(0, 45, w, 8);
-    } else if (f.type === 'cn') {
-        ctx.fillStyle = '#de2910'; ctx.fillRect(0, 0, w, h);
-        drawStar(ctx, 27, 31, 8);
-        drawStar(ctx, 39, 22, 2.8); drawStar(ctx, 43, 29, 2.8); drawStar(ctx, 42, 37, 2.8); drawStar(ctx, 37, 43, 2.8);
-    } else if (f.type === 'ch') {
-        ctx.fillStyle = '#d52b1e'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(42, 26, 10, 34); ctx.fillRect(30, 38, 34, 10);
-    } else if (f.type === 'va') {
-        ctx.fillStyle = '#ffe000'; ctx.fillRect(0, 0, w/2, h);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(w/2, 0, w/2, h);
-        ctx.fillStyle = '#d4af37'; ctx.beginPath(); ctx.arc(63, 54, 7, 0, Math.PI*2); ctx.fill();
-    } else if (f.type === 'us') {
-        for (let i = 0; i < 7; i++) { ctx.fillStyle = i % 2 === 0 ? '#b22234' : '#ffffff'; ctx.fillRect(0, 12 + i * 11, w, 11); }
-        ctx.fillStyle = '#3c3b6e'; ctx.fillRect(0, 0, w * 0.52, h * 0.54);
-    } else if (f.type === 'uk') {
-        ctx.fillStyle = '#012169'; ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(w,h); ctx.moveTo(w,0); ctx.lineTo(0,h); ctx.stroke();
-        ctx.strokeStyle = '#c8102e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(w,h); ctx.moveTo(w,0); ctx.lineTo(0,h); ctx.stroke();
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(w/2-7, 0, 14, h); ctx.fillRect(0, h/2-3, w, 14);
-        ctx.fillStyle = '#c8102e'; ctx.fillRect(w/2-4, 0, 8, h); ctx.fillRect(0, h/2, w, 8);
-    }
-    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.arc(w/2, h/2 + 14, 37, 0, Math.PI); ctx.fill();
-    ctx.restore();
-    ctx.lineWidth = f.type === 'me' ? 4.5 : 3;
-    ctx.strokeStyle = f.type === 'me' ? '#d4af37' : '#111';
-    ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 35, 0, Math.PI * 2); ctx.stroke();
-    if (f.type === 'me') { ctx.lineWidth = 1.5; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 36.5, 0, Math.PI * 2); ctx.stroke(); }
-    if (ball.hat) drawHat(ctx, ball.hat);
-    if (ball.eyes === 'sunglasses') {
-        ctx.fillStyle = '#111'; ctx.beginPath(); ctx.roundRect(26, 38, 20, 13, 3); ctx.roundRect(49, 38, 20, 13, 3); ctx.fill(); ctx.fillRect(45, 41, 5, 3);
-    } else {
-        drawEye(ctx, 36, 45, 8, ball.eyes); drawEye(ctx, 58, 45, 8, ball.eyes);
-        if (ball.eyes === 'monocle') { ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(58, 45, 10, 0, Math.PI*2); ctx.stroke(); }
-    }
-    ctx.restore();
-}
-function drawEye(ctx, x, y, r, mood) {
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#111111'; ctx.lineWidth = 2; ctx.beginPath();
-    if (mood === 'happy') ctx.arc(x, y + 2, r, Math.PI, 0);
-    else ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    if (mood === 'serious') { ctx.beginPath(); ctx.moveTo(x - r, y - 3); ctx.lineTo(x + r, y - 3); ctx.stroke(); }
+function adminCoins() { if (state.isCreator) { state.coins += 10000; save(); updateUI(); } }
+function adminGiveBall() {
+    if (!state.isCreator) return;
+    const id = document.getElementById('adminBallSelect').value;
+    if (id) { state.inventory[id] = (state.inventory[id] || 0) + 1; save(); updateUI(); syncLeaderboard(); }
 }
 function toggleOdds(show) {
     const modal = document.getElementById('oddsModal');
     if (show) {
         const list = document.getElementById('oddsList'); list.innerHTML = '';
         RATES.forEach(r => {
-            const pct = +(r.chance * 100).toFixed(2);
             const row = document.createElement('div'); row.className = 'rate-row';
-            row.innerHTML = `<span>${r.rarity}</span><span>🎲 ${pct}% &nbsp;|&nbsp; ♻️ +${SELL_PRICES[r.rarity]} 💰</span>`;
+            row.innerHTML = `<span>${r.rarity}</span><span>🎲 ${+(r.chance * 100).toFixed(2)}% &nbsp;|&nbsp; ♻️ +${SELL_PRICES[r.rarity]} 💰</span>`;
             list.appendChild(row);
         });
         modal.classList.add('open');
     } else { modal.classList.remove('open'); }
+}
+function setFilter(rarity) { currentFilter = rarity; updateUI(); }
+function renderFilters() {
+    const bar = document.getElementById('filterBar'); bar.innerHTML = '';
+    ['All', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Divine'].forEach(cat => {
+        const subset = cat === 'All' ? BALLS : BALLS.filter(b => b.rarity === cat);
+        const owned = subset.filter(b => state.inventory[b.id] > 0).length;
+        const btn = document.createElement('button');
+        btn.className = `filter-btn ${currentFilter === cat ? 'active' : ''}`;
+        btn.textContent = `${cat === 'All' ? 'Все' : cat} (${owned}/${subset.length})`;
+        btn.onclick = () => setFilter(cat);
+        bar.appendChild(btn);
+    });
+}
+async function createTrade() {
+    if (!DB_URL.startsWith('http') || !DB_KEY) return;
+    const offerId = document.getElementById('offerSelect').value, wantId = document.getElementById('wantSelect').value;
+    if (!offerId || !wantId || offerId === wantId || (state.inventory[offerId] || 0) <= 0) return;
+    state.inventory[offerId] -= 1;
+    if (state.inventory[offerId] <= 0) delete state.inventory[offerId];
+    save(); updateUI(); syncLeaderboard();
+    await fetch(`${DB_URL}/rest/v1/trades`, {
+        method: 'POST', headers: dbHeaders(),
+        body: JSON.stringify({ seller_id: state.playerId, seller_name: getFullNick(), offer_ball: offerId, want_ball: wantId, status: 'open' })
+    });
+    loadTrades();
+}
+async function cancelTrade(trade) {
+    const res = await fetch(`${DB_URL}/rest/v1/trades?id=eq.${trade.id}&status=eq.open`, { method: 'DELETE', headers: dbHeaders({ 'Prefer': 'return=representation' }) });
+    const deleted = await res.json();
+    if (deleted.length && trade.seller_id === state.playerId) {
+        state.inventory[trade.offer_ball] = (state.inventory[trade.offer_ball] || 0) + 1;
+        save(); updateUI(); syncLeaderboard();
+    }
+    loadTrades();
+}
+async function acceptTrade(trade) {
+    if ((state.inventory[trade.want_ball] || 0) <= 0) return;
+    const res = await fetch(`${DB_URL}/rest/v1/trades?id=eq.${trade.id}&status=eq.open`, {
+        method: 'PATCH', headers: dbHeaders({ 'Prefer': 'return=representation' }),
+        body: JSON.stringify({ status: 'completed', buyer_id: state.playerId })
+    });
+    const updated = await res.json();
+    if (!updated.length) { alert('Этот лот уже забрали или отменили!'); loadTrades(); return; }
+    state.inventory[trade.want_ball] -= 1;
+    if (state.inventory[trade.want_ball] <= 0) delete state.inventory[trade.want_ball];
+    state.inventory[trade.offer_ball] = (state.inventory[trade.offer_ball] || 0) + 1;
+    save(); updateUI(); syncLeaderboard(); loadTrades();
+}
+async function loadTrades() {
+    const box = document.getElementById('tradesList');
+    if (!DB_URL.startsWith('http') || !DB_KEY) { box.innerHTML = '<span style="color:#f39c12">Подключи Supabase в config.js.</span>'; return; }
+    try {
+        const doneRes = await fetch(`${DB_URL}/rest/v1/trades?seller_id=eq.${state.playerId}&status=eq.completed`, { headers: dbHeaders() });
+        const doneRows = await doneRes.json();
+        for (const t of doneRows) {
+            state.inventory[t.want_ball] = (state.inventory[t.want_ball] || 0) + 1;
+            await fetch(`${DB_URL}/rest/v1/trades?id=eq.${t.id}`, { method: 'DELETE', headers: dbHeaders() });
+        }
+        if (doneRows.length) { save(); updateUI(); syncLeaderboard(); }
+        const res = await fetch(`${DB_URL}/rest/v1/trades?status=eq.open&order=created_at.desc&limit=30`, { headers: dbHeaders() });
+        const rows = await res.json();
+        box.innerHTML = '';
+        if (!rows.length) { box.innerHTML = '<span style="color:#7f88a8">На рынке пока нет активных предложений.</span>'; return; }
+        rows.forEach(t => {
+            const offerBall = BALLS.find(b => b.id === t.offer_ball) || DEFAULT_BALL;
+            const wantBall = BALLS.find(b => b.id === t.want_ball) || DEFAULT_BALL;
+            const row = document.createElement('div'); row.className = 'trade-row';
+            const pair = document.createElement('div'); pair.className = 'trade-pair';
+            const c1 = document.createElement('canvas'); c1.width = 40; c1.height = 40; drawCountryball(c1, offerBall);
+            const c2 = document.createElement('canvas'); c2.width = 40; c2.height = 40; drawCountryball(c2, wantBall);
+            pair.appendChild(c1);
+            pair.insertAdjacentHTML('beforeend', `<span>${offerBall.name} ➡️</span>`);
+            pair.appendChild(c2);
+            const sellerSpan = document.createElement('span');
+            sellerSpan.textContent = `${wantBall.name} (${t.seller_name})`;
+            pair.appendChild(sellerSpan);
+            const btn = document.createElement('button');
+            if (t.seller_id === state.playerId || state.isCreator) {
+                btn.className = 'btn-reset';
+                btn.textContent = t.seller_id === state.playerId ? '❌ Отменить' : '🗑️ Удалить (Админ)';
+                btn.onclick = () => cancelTrade(t);
+            } else {
+                const canBuy = (state.inventory[t.want_ball] || 0) > 0;
+                btn.className = 'btn-work'; btn.disabled = !canBuy;
+                btn.textContent = canBuy ? '🤝 Обменять' : `Нет: ${wantBall.name}`;
+                btn.onclick = () => acceptTrade(t);
+            }
+            row.appendChild(pair); row.appendChild(btn); box.appendChild(row);
+        });
+    } catch (e) { box.innerHTML = '<span style="color:#f39c12">Создай таблицу trades в Supabase.</span>'; }
 }
 async function syncLeaderboard() {
     if (!DB_URL.startsWith('http') || !DB_KEY || DB_KEY.startsWith('ВСТАВЬ')) return;
@@ -409,55 +209,44 @@ async function syncLeaderboard() {
     const activeAva = (state.avatar && state.inventory[state.avatar] > 0) ? state.avatar : 'none';
     try {
         await fetch(`${DB_URL}/rest/v1/leaderboard`, {
-            method: 'POST',
-            headers: { 'apikey': DB_KEY, 'Authorization': `Bearer ${DB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' },
-            body: JSON.stringify({ player_id: state.playerId, nickname: state.nickname, avatar: activeAva, collected: collected, updated_at: new Date().toISOString() })
+            method: 'POST', headers: dbHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+            body: JSON.stringify({ player_id: state.playerId, nickname: getFullNick(), avatar: activeAva, collected: collected, updated_at: new Date().toISOString() })
         });
         loadLeaderboard();
     } catch (e) { console.error(e); }
 }
 async function loadLeaderboard() {
     const box = document.getElementById('leaderboard');
-    if (!DB_URL.startsWith('http') || !DB_KEY || DB_KEY.startsWith('ВСТАВЬ')) {
-        box.innerHTML = '<span style="color:#f39c12">Файл config.js не найден или в нём не указаны ключи Supabase.</span>';
-        return;
-    }
+    if (!DB_URL.startsWith('http') || !DB_KEY || DB_KEY.startsWith('ВСТАВЬ')) { box.innerHTML = '<span style="color:#f39c12">Проверь config.js.</span>'; return; }
     try {
-        const res = await fetch(`${DB_URL}/rest/v1/leaderboard?select=*&order=collected.desc,updated_at.asc&limit=20`, {
-            headers: { 'apikey': DB_KEY, 'Authorization': `Bearer ${DB_KEY}` }
-        });
-        const rows = await res.json();
-        box.innerHTML = '';
-        if (!rows.length) { box.innerHTML = '<span style="color:#7f88a8">Пока никого нет. Выбей первый шар, чтобы попасть в топ!</span>'; return; }
+        const res = await fetch(`${DB_URL}/rest/v1/leaderboard?select=*&order=collected.desc,updated_at.asc&limit=20`, { headers: dbHeaders() });
+        const rows = await res.json(); box.innerHTML = '';
+        if (!rows.length) { box.innerHTML = '<span style="color:#7f88a8">Пока никого нет.</span>'; return; }
         rows.forEach((row, idx) => {
-            const div = document.createElement('div');
-            div.className = `lb-row ${row.player_id === state.playerId ? 'me' : ''}`;
+            const div = document.createElement('div'); div.className = `lb-row ${row.player_id === state.playerId ? 'me' : ''}`;
             const canvas = document.createElement('canvas'); canvas.width = 44; canvas.height = 44;
-            const ballObj = BALLS.find(b => b.id === row.avatar) || DEFAULT_BALL;
-            drawCountryball(canvas, ballObj);
+            drawCountryball(canvas, BALLS.find(b => b.id === row.avatar) || DEFAULT_BALL);
             const left = document.createElement('div'); left.className = 'lb-left';
             const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+            const hasCreator = row.nickname.includes(CREATOR_SUFFIX);
             const nameSpan = document.createElement('span');
-            nameSpan.textContent = row.nickname + (row.player_id === state.playerId ? ' (Ты)' : '');
-            left.innerHTML = `<span class="lb-rank">${medal}</span>`;
-            left.appendChild(canvas); left.appendChild(nameSpan);
-            const score = document.createElement('div'); score.className = 'lb-score';
-            score.textContent = `🌍 ${row.collected} / ${BALLS.length}`;
+            nameSpan.textContent = row.nickname.replace(CREATOR_SUFFIX, '') + (row.player_id === state.playerId ? ' (Ты)' : '');
+            left.innerHTML = `<span class="lb-rank">${medal}</span>`; left.appendChild(canvas); left.appendChild(nameSpan);
+            if (hasCreator) left.insertAdjacentHTML('beforeend', '<span class="creator-tag">👑 Создатель</span>');
+            const score = document.createElement('div'); score.className = 'lb-score'; score.textContent = `🌍 ${row.collected} / ${BALLS.length}`;
             div.appendChild(left); div.appendChild(score); box.appendChild(div);
         });
-    } catch (e) { box.innerHTML = '<span style="color:#e74c3c">Ошибка загрузки рейтинга. Проверь ключи в config.js.</span>'; }
+    } catch (e) { box.innerHTML = '<span style="color:#e74c3c">Ошибка загрузки рейтинга.</span>'; }
 }
 function changeNick(val) {
-    const clean = val.trim().slice(0, 16);
+    if (CREATOR_PASS && val.trim() === CREATOR_PASS) { state.isCreator = true; save(); updateUI(); syncLeaderboard(); loadTrades(); return; }
+    const clean = val.replace(/\[?создател[^\]]*\]?/gi, '').trim().slice(0, 16);
     if (clean) { state.nickname = clean; save(); syncLeaderboard(); }
     updateUI();
 }
 function earnCoins() { state.coins += 250; save(); updateUI(); }
 function scrollToAlbum() { document.getElementById('album').scrollIntoView({ behavior: 'smooth' }); }
-function setAvatar(id) {
-    if (!state.inventory[id]) return;
-    state.avatar = id; save(); updateUI(); syncLeaderboard();
-}
+function setAvatar(id) { if (state.inventory[id]) { state.avatar = id; save(); updateUI(); syncLeaderboard(); } }
 function getDuplicateValue() {
     let total = 0;
     BALLS.forEach(b => { const count = state.inventory[b.id] || 0; if (count > 1) total += (count - 1) * SELL_PRICES[b.rarity]; });
@@ -504,8 +293,35 @@ function pullGacha(times) {
     }
     save(); updateUI(); syncLeaderboard();
 }
+function renderTradeSelectors() {
+    const offerSel = document.getElementById('offerSelect'), wantSel = document.getElementById('wantSelect'), adminSel = document.getElementById('adminBallSelect');
+    const prevOffer = offerSel.value, prevWant = wantSel.value, prevAdmin = adminSel.value;
+    offerSel.innerHTML = ''; wantSel.innerHTML = ''; adminSel.innerHTML = '';
+    const owned = BALLS.filter(b => (state.inventory[b.id] || 0) > 0);
+    if (!owned.length) {
+        offerSel.innerHTML = '<option value="">Нет шаров</option>';
+        document.getElementById('btnCreateTrade').disabled = true;
+    } else {
+        document.getElementById('btnCreateTrade').disabled = false;
+        owned.forEach(b => {
+            const opt = document.createElement('option'); opt.value = b.id;
+            opt.textContent = `${b.name} (${b.rarity}) [x${state.inventory[b.id]}]`;
+            offerSel.appendChild(opt);
+        });
+        if (owned.some(b => b.id === prevOffer)) offerSel.value = prevOffer;
+    }
+    BALLS.forEach(b => {
+        const text = `${b.name} (${b.rarity})`;
+        const o1 = document.createElement('option'); o1.value = b.id; o1.textContent = text; wantSel.appendChild(o1);
+        const o2 = document.createElement('option'); o2.value = b.id; o2.textContent = text; adminSel.appendChild(o2);
+    });
+    if (BALLS.some(b => b.id === prevWant)) wantSel.value = prevWant;
+    if (BALLS.some(b => b.id === prevAdmin)) adminSel.value = prevAdmin;
+}
 function updateUI() {
     document.getElementById('nickInput').value = state.nickname;
+    document.getElementById('creatorHeaderBadge').style.display = state.isCreator ? 'inline-block' : 'none';
+    document.getElementById('adminBar').classList.toggle('active', state.isCreator);
     document.getElementById('coins').textContent = state.coins;
     document.getElementById('pityLeft').textContent = 100 - (state.pity || 0);
     document.getElementById('btn1').disabled = state.coins < 100;
@@ -514,14 +330,15 @@ function updateUI() {
     const btnSell = document.getElementById('btnSell');
     btnSell.textContent = `♻️ Продать дубли (+${dupVal})`;
     btnSell.disabled = dupVal === 0;
-    const ownedCount = BALLS.filter(b => state.inventory[b.id] > 0).length;
-    document.getElementById('collected').textContent = ownedCount;
+    document.getElementById('collected').textContent = BALLS.filter(b => state.inventory[b.id] > 0).length;
     document.getElementById('total').textContent = BALLS.length;
     const avaBall = (state.avatar && state.inventory[state.avatar] > 0) ? BALLS.find(b => b.id === state.avatar) : DEFAULT_BALL;
     drawCountryball(document.getElementById('avatarCanvas'), avaBall);
     document.getElementById('avatarName').textContent = avaBall.name;
+    renderFilters(); renderTradeSelectors();
     const album = document.getElementById('album'); album.innerHTML = '';
-    BALLS.forEach(ball => {
+    const visibleBalls = currentFilter === 'All' ? BALLS : BALLS.filter(b => b.rarity === currentFilter);
+    visibleBalls.forEach(ball => {
         const count = state.inventory[ball.id] || 0;
         const isAva = count > 0 && state.avatar === ball.id;
         const slot = document.createElement('div');
@@ -533,7 +350,7 @@ function updateUI() {
         slot.prepend(canvas); album.appendChild(slot);
     });
 }
-save(); updateUI(); syncLeaderboard();
+save(); updateUI(); syncLeaderboard(); loadTrades();
 </script>
 </body>
 </html>
