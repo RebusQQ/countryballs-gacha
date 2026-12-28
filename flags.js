@@ -18,6 +18,8 @@ const BALLS = [
     { id: 'si', name: 'Словения', rarity: 'Common', flag: { type: 'si' }, eyes: 'happy' },
     { id: 'me', name: 'Черногория', rarity: 'Common', flag: { type: 'me' }, eyes: 'serious' },
     { id: 'fi', name: 'Финляндия', rarity: 'Common', flag: { type: 'cross', bg: '#ffffff', fg: '#003580' }, eyes: 'normal' },
+    { id: 'is', name: 'Исландия', rarity: 'Common', flag: { type: 'dcross', bg: '#02529c', out: '#ffffff', fg: '#dc1e35' }, eyes: 'happy' },
+    { id: 'dk', name: 'Дания', rarity: 'Common', flag: { type: 'cross', bg: '#c8102e', fg: '#ffffff' }, eyes: 'happy' },
     { id: 'fr', name: 'Франция', rarity: 'Rare', flag: { type: 'v', colors: ['#002395', '#ffffff', '#ed2939'] }, eyes: 'normal', hat: 'beret' },
     { id: 'jp', name: 'Япония', rarity: 'Rare', flag: { type: 'jp' }, eyes: 'happy', hat: 'straw' },
     { id: 'br', name: 'Бразилия', rarity: 'Rare', flag: { type: 'br' }, eyes: 'happy' },
@@ -240,22 +242,22 @@ function drawCountryball(canvas, ball) {
     } else if (f.type === 'uk') {
         ctx.fillStyle = '#012169'; ctx.fillRect(0, 0, w, h);
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(w,h); ctx.moveTo(w,0); ctx.lineTo(0,h); ctx.stroke();
-  ctx.strokeStyle = '#c8102e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(w,h); ctx.moveTo(w,0); ctx.lineTo(0,h); ctx.stroke();
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(w/2-7, 0, 14, h); ctx.fillRect(0, h/2-3, w, 14);
-  ctx.fillStyle = '#c8102e'; ctx.fillRect(w/2-4, 0, 8, h); ctx.fillRect(0, h/2, w, 8);
-  }
-  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.arc(w/2, h/2 + 14, 37, 0, Math.PI); ctx.fill();
-  ctx.restore();
-  ctx.lineWidth = f.type === 'me' ? 4.5 : 3;
-  ctx.strokeStyle = f.type === 'me' ? '#d4af37' : '#111';
-  ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 35, 0, Math.PI * 2); ctx.stroke();
-  if (f.type === 'me') { ctx.lineWidth = 1.5; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 36.5, 0, Math.PI * 2); ctx.stroke(); }
-  if (ball.hat) drawHat(ctx, ball.hat);
-  if (ball.eyes === 'sunglasses') {
-  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.roundRect(26, 38, 20, 13, 3); ctx.roundRect(49, 38, 20, 13, 3); ctx.fill(); ctx.fillRect(45, 41, 5, 3);
-  } else {
-  drawEye(ctx, 36, 45, 8, ball.eyes); drawEye(ctx, 58, 45, 8, ball.eyes);
-  if (ball.eyes === 'monocle') { ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(58, 45, 10, 0, Math.PI*2); ctx.stroke(); }
-  }
-  ctx.restore();
-  }
+    ctx.strokeStyle = '#c8102e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(w,h); ctx.moveTo(w,0); ctx.lineTo(0,h); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(w/2-7, 0, 14, h); ctx.fillRect(0, h/2-3, w, 14);
+    ctx.fillStyle = '#c8102e'; ctx.fillRect(w/2-4, 0, 8, h); ctx.fillRect(0, h/2, w, 8);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.arc(w/2, h/2 + 14, 37, 0, Math.PI); ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = f.type === 'me' ? 4.5 : 3;
+    ctx.strokeStyle = f.type === 'me' ? '#d4af37' : '#111';
+    ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 35, 0, Math.PI * 2); ctx.stroke();
+    if (f.type === 'me') { ctx.lineWidth = 1.5; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 36.5, 0, Math.PI * 2); ctx.stroke(); }
+    if (ball.hat) drawHat(ctx, ball.hat);
+    if (ball.eyes === 'sunglasses') {
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.roundRect(26, 38, 20, 13, 3); ctx.roundRect(49, 38, 20, 13, 3); ctx.fill(); ctx.fillRect(45, 41, 5, 3);
+    } else {
+    drawEye(ctx, 36, 45, 8, ball.eyes); drawEye(ctx, 58, 45, 8, ball.eyes);
+    if (ball.eyes === 'monocle') { ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(58, 45, 10, 0, Math.PI*2); ctx.stroke(); }
+    }
+    ctx.restore();
+    }
