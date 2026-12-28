@@ -105,7 +105,6 @@ const BALLS = [
     { id: 'pl', name: 'Польша', rarity: 'Common', flag: { type: 'h', colors: ['#ffffff', '#dc143c'] }, eyes: 'normal' },
     { id: 'tr', name: 'Турция', rarity: 'Common', flag: { type: 'tr' }, eyes: 'serious' },
     { id: 'de', name: 'Германия', rarity: 'Common', flag: { type: 'h', colors: ['#000000', '#dd0000', '#ffce00'] }, eyes: 'serious' },
-    { id: 'fr', name: 'Франция', rarity: 'Common', flag: { type: 'v', colors: ['#002395', '#ffffff', '#ed2939'] }, eyes: 'normal', hat: 'beret' },
     { id: 'ua', name: 'Украина', rarity: 'Common', flag: { type: 'h', colors: ['#0057b7', '#ffd700'] }, eyes: 'normal' },
     { id: 'it', name: 'Италия', rarity: 'Common', flag: { type: 'v', colors: ['#009246', '#ffffff', '#ce2b37'] }, eyes: 'happy' },
     { id: 'be', name: 'Бельгия', rarity: 'Common', flag: { type: 'v', colors: ['#000000', '#fdda24', '#ef3340'] }, eyes: 'happy' },
@@ -113,6 +112,12 @@ const BALLS = [
     { id: 'lv', name: 'Латвия', rarity: 'Common', flag: { type: 'lv' }, eyes: 'normal' },
     { id: 'lt', name: 'Литва', rarity: 'Common', flag: { type: 'h', colors: ['#fdb913', '#006a44', '#c1272d'] }, eyes: 'happy' },
     { id: 'ro', name: 'Румыния', rarity: 'Common', flag: { type: 'v', colors: ['#002b7f', '#fcd116', '#ce1126'] }, eyes: 'happy' },
+    { id: 'ie', name: 'Ирландия', rarity: 'Common', flag: { type: 'v', colors: ['#169b62', '#ffffff', '#ff883e'] }, eyes: 'happy' },
+    { id: 'nl', name: 'Нидерланды', rarity: 'Common', flag: { type: 'h', colors: ['#ae1c28', '#ffffff', '#21468b'] }, eyes: 'happy' },
+    { id: 'bg', name: 'Болгария', rarity: 'Common', flag: { type: 'h', colors: ['#ffffff', '#00966e', '#d62612'] }, eyes: 'normal' },
+    { id: 'hu', name: 'Венгрия', rarity: 'Common', flag: { type: 'h', colors: ['#ce2939', '#ffffff', '#477050'] }, eyes: 'normal' },
+    { id: 'cz', name: 'Чехия', rarity: 'Common', flag: { type: 'cz' }, eyes: 'happy' },
+    { id: 'fr', name: 'Франция', rarity: 'Rare', flag: { type: 'v', colors: ['#002395', '#ffffff', '#ed2939'] }, eyes: 'normal', hat: 'beret' },
     { id: 'jp', name: 'Япония', rarity: 'Rare', flag: { type: 'jp' }, eyes: 'happy', hat: 'straw' },
     { id: 'br', name: 'Бразилия', rarity: 'Rare', flag: { type: 'br' }, eyes: 'happy' },
     { id: 'se', name: 'Швеция', rarity: 'Rare', flag: { type: 'cross', bg: '#006aa7', fg: '#fecc02' }, eyes: 'normal' },
@@ -124,6 +129,7 @@ const BALLS = [
     { id: 'gb', name: 'Британия', rarity: 'Epic', flag: { type: 'uk' }, eyes: 'monocle' },
     { id: 'cn', name: 'Китай', rarity: 'Epic', flag: { type: 'cn' }, eyes: 'serious' },
     { id: 'ca', name: 'Канада', rarity: 'Epic', flag: { type: 'ca' }, eyes: 'happy' },
+    { id: 'es', name: 'Испания', rarity: 'Epic', flag: { type: 'es' }, eyes: 'happy' },
     { id: 'ch', name: 'Швейцария', rarity: 'Legendary', flag: { type: 'ch' }, eyes: 'happy' },
     { id: 'va', name: 'Ватикан', rarity: 'Legendary', flag: { type: 'va' }, eyes: 'happy' },
     { id: 'ru', name: 'Россия', rarity: 'Mythic', flag: { type: 'h', colors: ['#ffffff', '#0039a6', '#d52b1e'] }, eyes: 'serious', hat: 'ushanka' },
@@ -201,6 +207,17 @@ function drawCountryball(canvas, ball) {
         f.colors.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(i * step, 0, step + 1, h); });
     } else if (f.type === 'solid') {
         ctx.fillStyle = f.color; ctx.fillRect(0, 0, w, h);
+    } else if (f.type === 'cz') {
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 16, w, 35);
+        ctx.fillStyle = '#d7141a'; ctx.fillRect(0, 51, w, 35);
+        ctx.fillStyle = '#11457e';
+        ctx.beginPath(); ctx.moveTo(12, 16); ctx.lineTo(47, 51); ctx.lineTo(12, 86); ctx.closePath(); ctx.fill();
+    } else if (f.type === 'es') {
+        ctx.fillStyle = '#aa151b'; ctx.fillRect(0, 16, w, 18); ctx.fillRect(0, 68, w, 18);
+        ctx.fillStyle = '#f1bf00'; ctx.fillRect(0, 34, w, 34);
+        ctx.fillStyle = '#aa151b'; ctx.fillRect(26, 44, 10, 13);
+        ctx.fillStyle = '#f1bf00'; ctx.fillRect(29, 47, 4, 7);
+        ctx.fillStyle = '#7f8c8d'; ctx.fillRect(23, 43, 2, 15); ctx.fillRect(37, 43, 2, 15);
     } else if (f.type === 'aq') {
         ctx.fillStyle = '#3a75c4'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#ffffff';
@@ -252,14 +269,15 @@ function drawCountryball(canvas, ball) {
         ctx.fillStyle = '#0d5eaf'; ctx.fillRect(12, 16, 36, 39);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(27, 16, 6, 39); ctx.fillRect(12, 32, 36, 6);
     } else if (f.type === 'ca') {
-        ctx.fillStyle = '#d80621'; ctx.fillRect(0, 0, 28, h); ctx.fillRect(w - 28, 0, 28, h);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(28, 0, w - 56, h);
+        ctx.fillStyle = '#d80621'; ctx.fillRect(0, 0, 29, h); ctx.fillRect(w - 29, 0, 29, h);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(29, 0, w - 58, h);
         ctx.fillStyle = '#d80621';
         ctx.beginPath();
-        ctx.moveTo(47, 36); ctx.lineTo(50, 44); ctx.lineTo(57, 43); ctx.lineTo(53, 49);
-        ctx.lineTo(57, 54); ctx.lineTo(49, 55); ctx.lineTo(49, 63); ctx.lineTo(45, 63);
-        ctx.lineTo(45, 55); ctx.lineTo(37, 54); ctx.lineTo(41, 49); ctx.lineTo(37, 43);
-        ctx.lineTo(44, 44); ctx.closePath(); ctx.fill();
+        ctx.moveTo(47, 36); ctx.lineTo(49, 43); ctx.lineTo(54, 41); ctx.lineTo(52, 47);
+        ctx.lineTo(57, 48); ctx.lineTo(51, 53); ctx.lineTo(52, 56); ctx.lineTo(48, 56);
+        ctx.lineTo(48, 63); ctx.lineTo(46, 63); ctx.lineTo(46, 56); ctx.lineTo(42, 56);
+        ctx.lineTo(43, 53); ctx.lineTo(37, 48); ctx.lineTo(42, 47); ctx.lineTo(40, 41);
+        ctx.lineTo(45, 43); ctx.closePath(); ctx.fill();
     } else if (f.type === 'tr') {
         ctx.fillStyle = '#e30a17'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(38, 51, 13, 0, Math.PI*2); ctx.fill();
