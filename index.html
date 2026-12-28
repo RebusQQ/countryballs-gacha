@@ -132,9 +132,10 @@ const BALLS = [
     { id: 'bg', name: 'Болгария', rarity: 'Common', flag: { type: 'h', colors: ['#ffffff', '#00966e', '#d62612'] }, eyes: 'normal' },
     { id: 'hu', name: 'Венгрия', rarity: 'Common', flag: { type: 'h', colors: ['#ce2939', '#ffffff', '#477050'] }, eyes: 'normal' },
     { id: 'cz', name: 'Чехия', rarity: 'Common', flag: { type: 'cz' }, eyes: 'happy' },
-    { id: 'rs', name: 'Сербия', rarity: 'Common', flag: { type: 'rs' }, eyes: 'eyepatch' },
+    { id: 'rs', name: 'Сербия', rarity: 'Common', flag: { type: 'rs' }, eyes: 'normal' },
     { id: 'si', name: 'Словения', rarity: 'Common', flag: { type: 'si' }, eyes: 'happy' },
     { id: 'me', name: 'Черногория', rarity: 'Common', flag: { type: 'me' }, eyes: 'serious' },
+    { id: 'fi', name: 'Финляндия', rarity: 'Common', flag: { type: 'cross', bg: '#ffffff', fg: '#003580' }, eyes: 'normal' },
     { id: 'fr', name: 'Франция', rarity: 'Rare', flag: { type: 'v', colors: ['#002395', '#ffffff', '#ed2939'] }, eyes: 'normal', hat: 'beret' },
     { id: 'jp', name: 'Япония', rarity: 'Rare', flag: { type: 'jp' }, eyes: 'happy', hat: 'straw' },
     { id: 'br', name: 'Бразилия', rarity: 'Rare', flag: { type: 'br' }, eyes: 'happy' },
@@ -231,8 +232,13 @@ function drawCountryball(canvas, ball) {
         ctx.fillStyle = '#c6363c'; ctx.fillRect(0, 16, w, 23.3);
         ctx.fillStyle = '#0c4076'; ctx.fillRect(0, 39.3, w, 23.3);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 62.6, w, 23.4);
-        ctx.fillStyle = '#c6363c'; ctx.fillRect(23, 39, 10, 13);
-        ctx.fillStyle = '#edb92e'; ctx.fillRect(24, 35, 8, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(22, 41); ctx.lineTo(34, 41); ctx.lineTo(34, 52); ctx.lineTo(28, 57); ctx.lineTo(22, 52); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#c6363c';
+        ctx.beginPath(); ctx.moveTo(23.5, 42.5); ctx.lineTo(32.5, 42.5); ctx.lineTo(32.5, 51.5); ctx.lineTo(28, 55.5); ctx.lineTo(23.5, 51.5); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(27, 43, 2, 10); ctx.fillRect(24, 46, 8, 2);
+        ctx.fillStyle = '#edb92e';
+        ctx.beginPath(); ctx.moveTo(23, 41); ctx.lineTo(25, 36); ctx.lineTo(28, 39); ctx.lineTo(31, 36); ctx.lineTo(33, 41); ctx.closePath(); ctx.fill();
     } else if (f.type === 'si') {
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 16, w, 23.3);
         ctx.fillStyle = '#003da5'; ctx.fillRect(0, 39.3, w, 23.3);
@@ -240,10 +246,12 @@ function drawCountryball(canvas, ball) {
         ctx.fillStyle = '#003da5'; ctx.beginPath(); ctx.roundRect(23, 33, 10, 12, 3); ctx.fill();
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(24, 43); ctx.lineTo(28, 36); ctx.lineTo(32, 43); ctx.fill();
     } else if (f.type === 'me') {
-        ctx.fillStyle = '#d4af37'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#c40308'; ctx.fillRect(16, 20, 62, 62);
-        ctx.fillStyle = '#d4af37'; ctx.beginPath(); ctx.arc(47, 53, 11, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle = '#1e5b96'; ctx.fillRect(43, 50, 8, 7);
+        ctx.fillStyle = '#c40308'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#d4af37';
+        ctx.beginPath(); ctx.moveTo(42, 42); ctx.lineTo(52, 42); ctx.lineTo(57, 51); ctx.lineTo(47, 63); ctx.lineTo(37, 51); ctx.closePath(); ctx.fill();
+        ctx.fillRect(42, 38, 4, 4); ctx.fillRect(48, 38, 4, 4); ctx.fillRect(44, 34, 6, 3);
+        ctx.fillStyle = '#1e5b96'; ctx.fillRect(43, 47, 8, 7);
+        ctx.fillStyle = '#2e8b57'; ctx.fillRect(43, 54, 8, 3);
     } else if (f.type === 'hr') {
         ctx.fillStyle = '#ff0000'; ctx.fillRect(0, 16, w, 23.3);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 39.3, w, 23.3);
@@ -276,7 +284,8 @@ function drawCountryball(canvas, ball) {
     } else if (f.type === 'lv') {
         ctx.fillStyle = '#9e3039'; ctx.fillRect(0, 16, w, 28); ctx.fillRect(0, 58, w, 28);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 44, w, 14);
-    } else if (f.type === 'in') {
+    }
+    else if (f.type === 'in') {
         ctx.fillStyle = '#ff9933'; ctx.fillRect(0, 16, w, 23.3);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 39.3, w, 23.3);
         ctx.fillStyle = '#138808'; ctx.fillRect(0, 62.6, w, 23.4);
@@ -361,20 +370,19 @@ function drawCountryball(canvas, ball) {
     }
     ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.arc(w/2, h/2 + 14, 37, 0, Math.PI); ctx.fill();
     ctx.restore();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 35, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = f.type === 'me' ? 4.5 : 3;
+    ctx.strokeStyle = f.type === 'me' ? '#d4af37' : '#111';
+    ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 35, 0, Math.PI * 2); ctx.stroke();
+    if (f.type === 'me') { ctx.lineWidth = 1.5; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 36.5, 0, Math.PI * 2); ctx.stroke(); }
     if (ball.hat) drawHat(ctx, ball.hat);
     if (ball.eyes === 'sunglasses') {
-    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.roundRect(26, 38, 20, 13, 3); ctx.roundRect(49, 38, 20, 13, 3); ctx.fill(); ctx.fillRect(45, 41, 5, 3);
-    } else if (ball.eyes === 'eyepatch') {
-    ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(22, 33); ctx.lineTo(48, 52); ctx.stroke();
-    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(36, 45, 9, 0, Math.PI2); ctx.fill();
-    drawEye(ctx, 58, 45, 8, 'serious');
+        ctx.fillStyle = '#111'; ctx.beginPath(); ctx.roundRect(26, 38, 20, 13, 3); ctx.roundRect(49, 38, 20, 13, 3); ctx.fill(); ctx.fillRect(45, 41, 5, 3);
     } else {
-    drawEye(ctx, 36, 45, 8, ball.eyes); drawEye(ctx, 58, 45, 8, ball.eyes);
-    if (ball.eyes === 'monocle') { ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(58, 45, 10, 0, Math.PI2); ctx.stroke(); }
+        drawEye(ctx, 36, 45, 8, ball.eyes); drawEye(ctx, 58, 45, 8, ball.eyes);
+        if (ball.eyes === 'monocle') { ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(58, 45, 10, 0, Math.PI*2); ctx.stroke(); }
     }
     ctx.restore();
-    }
+}
 function drawEye(ctx, x, y, r, mood) {
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#111111'; ctx.lineWidth = 2; ctx.beginPath();
     if (mood === 'happy') ctx.arc(x, y + 2, r, Math.PI, 0);
