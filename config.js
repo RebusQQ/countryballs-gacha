@@ -1,2 +1,3 @@
 const SUPABASE_URL = 'https://fpvyqjlzkwhyzajgnoyn.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwdnlxamx6a3doeXphamdub3luIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NjI1NDYsImV4cCI6MjExNDAzODU0Nn0.cm3iZs5BTT82JoV-qsKdLOWDYNEAzSZfenhHmjJ8-1w';
+const ADMIN_SECRET = 'RIP_INDRA';
