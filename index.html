@@ -8,11 +8,16 @@
         :root { --bg: #12141d; --card: #1e2230; --text: #f0f2f8; --common: #9aa0a6; --rare: #4da6ff; --epic: #b366ff; --legendary: #ffaa00; --mythic: #ff3355; }
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        header { width: 100%; max-width: 900px; display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 15px 25px; border-radius: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); flex-wrap: wrap; gap: 10px; }
-        .stats { font-size: 1.2rem; font-weight: bold; }
+        header { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 15px 25px; border-radius: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); flex-wrap: wrap; gap: 15px; }
+        .header-left { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+        .stats { font-size: 1.1rem; font-weight: bold; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
         .coins { color: #ffd700; }
+        .pity-badge { background: rgba(255, 51, 85, 0.15); border: 1px solid var(--mythic); color: #ff8095; padding: 3px 10px; border-radius: 8px; font-size: 0.9rem; }
         .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-        button { border: none; padding: 10px 16px; border-radius: 10px; font-size: 0.95rem; font-weight: bold; cursor: pointer; transition: transform 0.1s, opacity 0.2s; }
+        .avatar-box { display: flex; flex-direction: column; align-items: center; background: #272c3f; padding: 8px 12px; border-radius: 14px; border: 2px solid #3a415a; cursor: pointer; transition: transform 0.15s, border-color 0.2s; min-width: 95px; }
+        .avatar-box:hover { transform: scale(1.04); border-color: #6c78a6; }
+        .avatar-label { font-size: 0.72rem; color: #9aa0a6; margin-top: 2px; font-weight: bold; }
+        button { border: none; padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: bold; cursor: pointer; transition: transform 0.1s, opacity 0.2s; }
         button:active { transform: scale(0.95); }
         button:disabled { opacity: 0.4; cursor: not-allowed; }
         .btn-work { background: #2ecc71; color: #000; }
@@ -20,18 +25,23 @@
         .btn-pull10 { background: linear-gradient(45deg, #9b59b6, #e74c3c); color: #fff; }
         .btn-sell { background: #f39c12; color: #000; }
         .btn-reset { background: #e74c3c; color: #fff; }
-        .gacha-stage { width: 100%; max-width: 900px; min-height: 220px; background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 25px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 15px; border: 2px dashed #2e344b; }
+        .gacha-stage { width: 100%; max-width: 960px; min-height: 220px; background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 25px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 15px; border: 2px dashed #2e344b; }
         .drop-card { background: #272c3f; border-radius: 12px; padding: 12px; width: 130px; text-align: center; animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; border: 2px solid transparent; }
         .drop-card.Legendary { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, glowOrange 1.6s infinite alternate; }
         .drop-card.Mythic { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, glowRed 1.3s infinite alternate; }
         @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
         @keyframes glowOrange { 0% { box-shadow: 0 0 12px rgba(255,140,0,0.6), inset 0 0 8px rgba(255,140,0,0.2); } 100% { box-shadow: 0 0 28px rgba(255,165,0,1), inset 0 0 14px rgba(255,165,0,0.4); } }
         @keyframes glowRed { 0% { box-shadow: 0 0 14px rgba(255,30,60,0.75), inset 0 0 10px rgba(255,30,60,0.25); } 100% { box-shadow: 0 0 34px rgba(255,30,60,1), inset 0 0 18px rgba(255,30,60,0.5); } }
-        h2 { width: 100%; max-width: 900px; margin: 10px 0 15px; }
-        .album { width: 100%; max-width: 900px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; }
-        .ball-slot { background: var(--card); border-radius: 12px; padding: 15px 10px; text-align: center; border: 2px solid #2a2f42; position: relative; }
+        h2 { width: 100%; max-width: 960px; margin: 10px 0 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        h2 small { font-size: 0.85rem; color: #8c96b5; font-weight: normal; }
+        .album { width: 100%; max-width: 960px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; }
+        .ball-slot { background: var(--card); border-radius: 12px; padding: 15px 10px; text-align: center; border: 2px solid #2a2f42; position: relative; transition: transform 0.15s; }
+        .ball-slot:not(.locked) { cursor: pointer; }
+        .ball-slot:not(.locked):hover { transform: translateY(-3px); }
         .ball-slot.locked { opacity: 0.35; filter: grayscale(100%); }
+        .ball-slot.selected-ava { outline: 3px solid #2ecc71; outline-offset: 2px; }
         .count-badge { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); padding: 2px 7px; border-radius: 8px; font-size: 0.8rem; }
+        .ava-badge { position: absolute; top: 8px; left: 8px; background: #2ecc71; color: #000; padding: 2px 6px; border-radius: 6px; font-size: 0.7rem; font-weight: bold; }
         .rarity-tag { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; margin-top: 6px; font-weight: bold; text-transform: uppercase; }
         .Common { border-color: var(--common) !important; } .Common .rarity-tag { background: var(--common); color: #000; }
         .Rare { border-color: var(--rare) !important; } .Rare .rarity-tag { background: var(--rare); color: #000; }
@@ -43,17 +53,27 @@
 </head>
 <body>
 <header>
-    <div class="stats">💰 Монеты: <span class="coins" id="coins">500</span> | 🌍 Собрано: <span id="collected">0</span>/<span id="total">0</span></div>
-    <div class="controls">
-        <button class="btn-work" onclick="earnCoins()">⛏️ Добыть (+250)</button>
-        <button class="btn-pull1" id="btn1" onclick="pullGacha(1)">🎲 x1 (100)</button>
-        <button class="btn-pull10" id="btn10" onclick="pullGacha(10)">🔥 x10 (900)</button>
-        <button class="btn-sell" id="btnSell" onclick="sellDuplicates()">♻️ Продать дубли (+0)</button>
-        <button class="btn-reset" onclick="resetProgress()">🗑️ Сброс</button>
+    <div class="header-left">
+        <div class="stats">
+            <span>💰 Монеты: <span class="coins" id="coins">500</span></span>
+            <span>🌍 Собрано: <span id="collected">0</span>/<span id="total">0</span></span>
+            <span class="pity-badge">🔥 До Mythic: <span id="pityLeft">100</span></span>
+        </div>
+        <div class="controls">
+            <button class="btn-work" onclick="earnCoins()">⛏️ Добыть (+250)</button>
+            <button class="btn-pull1" id="btn1" onclick="pullGacha(1)">🎲 x1 (100)</button>
+            <button class="btn-pull10" id="btn10" onclick="pullGacha(10)">🔥 x10 (900)</button>
+            <button class="btn-sell" id="btnSell" onclick="sellDuplicates()">♻️ Продать дубли (+0)</button>
+            <button class="btn-reset" onclick="resetProgress()">🗑️ Сброс</button>
+        </div>
+    </div>
+    <div class="avatar-box" onclick="scrollToAlbum()" title="Нажми на любой открытый шар в альбоме, чтобы поставить на аватарку">
+        <canvas id="avatarCanvas" width="64" height="64"></canvas>
+        <div class="avatar-label" id="avatarName">Аватар</div>
     </div>
 </header>
 <div class="gacha-stage" id="stage"><span style="color:#7f88a8">Нажми «Крутка», чтобы выбить свой первый Countryball!</span></div>
-<h2>📖 Альбом коллекции</h2>
+<h2><span>📖 Альбом коллекции</span><small>Нажми на открытый шар, чтобы поставить на аватарку</small></h2>
 <div class="album" id="album"></div>
 <script>
 const BALLS = [
@@ -81,12 +101,14 @@ const BALLS = [
     { id: 'ru', name: 'Россия', rarity: 'Mythic', flag: { type: 'h', colors: ['#ffffff', '#0039a6', '#d52b1e'] }, eyes: 'serious', hat: 'ushanka' },
     { id: 'us', name: 'США', rarity: 'Mythic', flag: { type: 'us' }, eyes: 'sunglasses' }
 ];
+const DEFAULT_BALL = { id: 'none', name: 'Нет шара', flag: { type: 'solid', color: '#6b7280' }, eyes: 'normal' };
 const RATES = [
     { rarity: 'Mythic', chance: 0.015 }, { rarity: 'Legendary', chance: 0.045 },
     { rarity: 'Epic', chance: 0.14 }, { rarity: 'Rare', chance: 0.30 }, { rarity: 'Common', chance: 0.50 }
 ];
 const SELL_PRICES = { Common: 25, Rare: 60, Epic: 150, Legendary: 400, Mythic: 1000 };
-let state = JSON.parse(localStorage.getItem('cb_gacha_save')) || { coins: 500, inventory: {} };
+let saved = JSON.parse(localStorage.getItem('cb_gacha_save')) || {};
+let state = { coins: saved.coins ?? 500, inventory: saved.inventory || {}, pity: saved.pity || 0, avatar: saved.avatar || null };
 function save() { localStorage.setItem('cb_gacha_save', JSON.stringify(state)); }
 function drawStar(ctx, cx, cy, r, color = '#ffde00') {
     ctx.fillStyle = color; ctx.beginPath();
@@ -126,7 +148,9 @@ function drawHat(ctx, hat) {
 }
 function drawCountryball(canvas, ball) {
     const ctx = canvas.getContext('2d');
-    const w = canvas.width, h = canvas.height;
+    const w = 94, h = 94;
+    ctx.save();
+    ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
     ctx.clearRect(0, 0, w, h); ctx.save();
     ctx.beginPath();
     if (ball.shape === 'brick') ctx.roundRect(12, 22, w - 24, h - 34, 8);
@@ -190,8 +214,7 @@ function drawCountryball(canvas, ball) {
         ctx.fillStyle = '#ffffff'; ctx.fillRect(w/2-7, 0, 14, h); ctx.fillRect(0, h/2-3, w, 14);
         ctx.fillStyle = '#c8102e'; ctx.fillRect(w/2-4, 0, 8, h); ctx.fillRect(0, h/2, w, 8);
     }
-
-    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.arc(w/2, h/2 + 14, 37, 0, Math.PI); ctx.fill();
+ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.arc(w/2, h/2 + 14, 37, 0, Math.PI); ctx.fill();
     ctx.restore();
     ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.beginPath();
     if (ball.shape === 'brick') ctx.roundRect(12, 22, w - 24, h - 34, 8);
@@ -204,6 +227,7 @@ function drawCountryball(canvas, ball) {
         drawEye(ctx, 36, 45, 8, ball.eyes); drawEye(ctx, 58, 45, 8, ball.eyes);
         if (ball.eyes === 'monocle') { ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(58, 45, 10, 0, Math.PI*2); ctx.stroke(); }
     }
+    ctx.restore();
 }
 function drawEye(ctx, x, y, r, mood) {
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#111111'; ctx.lineWidth = 2; ctx.beginPath();
@@ -213,6 +237,11 @@ function drawEye(ctx, x, y, r, mood) {
     if (mood === 'serious') { ctx.beginPath(); ctx.moveTo(x - r, y - 3); ctx.lineTo(x + r, y - 3); ctx.stroke(); }
 }
 function earnCoins() { state.coins += 250; save(); updateUI(); }
+function scrollToAlbum() { document.getElementById('album').scrollIntoView({ behavior: 'smooth' }); }
+function setAvatar(id) {
+    if (!state.inventory[id]) return;
+    state.avatar = id; save(); updateUI();
+}
 function getDuplicateValue() {
     let total = 0;
     BALLS.forEach(b => {
@@ -225,18 +254,24 @@ function sellDuplicates() {
     const gain = getDuplicateValue();
     if (gain <= 0) return;
     BALLS.forEach(b => { if ((state.inventory[b.id] || 0) > 1) state.inventory[b.id] = 1; });
-    state.coins += gain;
-    save(); updateUI();
+    state.coins += gain; save(); updateUI();
 }
 function resetProgress() {
-    if (!confirm('Точно сбросить все монеты и коллекцию?')) return;
-    state = { coins: 500, inventory: {} };
+    if (!confirm('Точно сбросить все монеты, гарант и коллекцию?')) return;
+    state = { coins: 500, inventory: {}, pity: 0, avatar: null };
     document.getElementById('stage').innerHTML = '<span style="color:#7f88a8">Прогресс сброшен. Нажми «Крутка»!</span>';
     save(); updateUI();
 }
 function rollOne() {
-    const r = Math.random(); let acc = 0; let chosenRarity = 'Common';
-    for (const item of RATES) { acc += item.chance; if (r <= acc) { chosenRarity = item.rarity; break; } }
+    state.pity = (state.pity || 0) + 1;
+    let chosenRarity = 'Common';
+    if (state.pity >= 100) {
+        chosenRarity = 'Mythic';
+    } else {
+        const r = Math.random(); let acc = 0;
+        for (const item of RATES) { acc += item.chance; if (r <= acc) { chosenRarity = item.rarity; break; } }
+    }
+    if (chosenRarity === 'Mythic') state.pity = 0;
     const pool = BALLS.filter(b => b.rarity === chosenRarity);
     return pool[Math.floor(Math.random() * pool.length)];
 }
@@ -259,6 +294,7 @@ function pullGacha(times) {
 }
 function updateUI() {
     document.getElementById('coins').textContent = state.coins;
+    document.getElementById('pityLeft').textContent = 100 - (state.pity || 0);
     document.getElementById('btn1').disabled = state.coins < 100;
     document.getElementById('btn10').disabled = state.coins < 900;
     const dupVal = getDuplicateValue();
@@ -268,13 +304,21 @@ function updateUI() {
     const ownedCount = BALLS.filter(b => state.inventory[b.id] > 0).length;
     document.getElementById('collected').textContent = ownedCount;
     document.getElementById('total').textContent = BALLS.length;
+
+    const avaBall = (state.avatar && state.inventory[state.avatar] > 0) ? BALLS.find(b => b.id === state.avatar) : DEFAULT_BALL;
+    drawCountryball(document.getElementById('avatarCanvas'), avaBall);
+    document.getElementById('avatarName').textContent = avaBall.name;
+
     const album = document.getElementById('album'); album.innerHTML = '';
     BALLS.forEach(ball => {
         const count = state.inventory[ball.id] || 0;
-        const slot = document.createElement('div'); slot.className = `ball-slot ${count ? ball.rarity : 'locked'}`;
+        const isAva = count > 0 && state.avatar === ball.id;
+        const slot = document.createElement('div');
+        slot.className = `ball-slot ${count ? ball.rarity : 'locked'} ${isAva ? 'selected-ava' : ''}`;
+        if (count > 0) slot.onclick = () => setAvatar(ball.id);
         const canvas = document.createElement('canvas'); canvas.width = 94; canvas.height = 94;
         drawCountryball(canvas, ball);
-        slot.innerHTML = `${count ? `<span class="count-badge">x${count}</span>` : ''}<div class="ball-name">${count ? ball.name : '???'}</div><div class="rarity-tag">${ball.rarity}</div>`;
+        slot.innerHTML = `${isAva ? '<span class="ava-badge">АВА</span>' : ''}${count ? `<span class="count-badge">x${count}</span>` : ''}<div class="ball-name">${count ? ball.name : '???'}</div><div class="rarity-tag">${ball.rarity}</div>`;
         slot.prepend(canvas); album.appendChild(slot);
     });
 }
@@ -282,4 +326,3 @@ updateUI();
 </script>
 </body>
 </html>
-
