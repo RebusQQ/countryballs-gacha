@@ -59,16 +59,19 @@ const BALLS = [
     { id: 'fr', name: 'Франция', rarity: 'Common', flag: { type: 'v', colors: ['#002395', '#ffffff', '#ed2939'] }, eyes: 'normal', hat: 'beret' },
     { id: 'ua', name: 'Украина', rarity: 'Common', flag: { type: 'h', colors: ['#0057b7', '#ffd700'] }, eyes: 'normal' },
     { id: 'it', name: 'Италия', rarity: 'Common', flag: { type: 'v', colors: ['#009246', '#ffffff', '#ce2b37'] }, eyes: 'happy' },
+    { id: 'be', name: 'Бельгия', rarity: 'Common', flag: { type: 'v', colors: ['#000000', '#fdda24', '#ef3340'] }, eyes: 'happy' },
     { id: 'jp', name: 'Япония', rarity: 'Rare', flag: { type: 'jp' }, eyes: 'happy', hat: 'straw' },
     { id: 'br', name: 'Бразилия', rarity: 'Rare', flag: { type: 'br' }, eyes: 'happy' },
     { id: 'se', name: 'Швеция', rarity: 'Rare', flag: { type: 'cross', bg: '#006aa7', fg: '#fecc02' }, eyes: 'normal' },
     { id: 'kz', name: 'Казахстан', rarity: 'Rare', flag: { type: 'solid', color: '#00afca', accent: '#fec50c' }, eyes: 'serious', shape: 'brick' },
-    { id: 'us', name: 'США', rarity: 'Epic', flag: { type: 'us' }, eyes: 'sunglasses' },
+    { id: 'at', name: 'Австрия', rarity: 'Rare', flag: { type: 'h', colors: ['#ed2939', '#ffffff', '#ed2939'] }, eyes: 'normal' },
+    { id: 'no', name: 'Норвегия', rarity: 'Epic', flag: { type: 'dcross', bg: '#ba0c2f', out: '#ffffff', fg: '#00205b' }, eyes: 'serious', hat: 'viking' },
     { id: 'gb', name: 'Британия', rarity: 'Epic', flag: { type: 'uk' }, eyes: 'monocle' },
     { id: 'cn', name: 'Китай', rarity: 'Epic', flag: { type: 'cn' }, eyes: 'serious' },
     { id: 'ch', name: 'Швейцария', rarity: 'Legendary', flag: { type: 'ch' }, eyes: 'happy' },
     { id: 'va', name: 'Ватикан', rarity: 'Legendary', flag: { type: 'va' }, eyes: 'happy' },
-    { id: 'ru', name: 'Россия', rarity: 'Mythic', flag: { type: 'h', colors: ['#ffffff', '#0039a6', '#d52b1e'] }, eyes: 'serious', hat: 'ushanka' }
+    { id: 'ru', name: 'Россия', rarity: 'Mythic', flag: { type: 'h', colors: ['#ffffff', '#0039a6', '#d52b1e'] }, eyes: 'serious', hat: 'ushanka' },
+    { id: 'us', name: 'США', rarity: 'Mythic', flag: { type: 'us' }, eyes: 'sunglasses' }
 ];
 const RATES = [
     { rarity: 'Mythic', chance: 0.015 }, { rarity: 'Legendary', chance: 0.045 },
@@ -104,6 +107,13 @@ function drawHat(ctx, hat) {
         ctx.fillStyle = '#e5c158';
         ctx.beginPath(); ctx.moveTo(8, 24); ctx.lineTo(47, 4); ctx.lineTo(86, 24); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#c83e37'; ctx.fillRect(28, 17, 38, 4);
+    } else if (hat === 'viking') {
+        ctx.fillStyle = '#f5f0e1';
+        ctx.beginPath(); ctx.moveTo(21, 18); ctx.quadraticCurveTo(6, 12, 11, 2); ctx.quadraticCurveTo(16, 10, 25, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(73, 18); ctx.quadraticCurveTo(88, 12, 83, 2); ctx.quadraticCurveTo(78, 10, 69, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#7f8c8d';
+        ctx.beginPath(); ctx.arc(47, 24, 28, Math.PI, 0); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#bdc3c7'; ctx.fillRect(19, 20, 56, 5); ctx.strokeRect(19, 20, 56, 5);
     }
 }
 function drawCountryball(canvas, ball) {
@@ -139,6 +149,10 @@ function drawCountryball(canvas, ball) {
     } else if (f.type === 'cross') {
         ctx.fillStyle = f.bg; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = f.fg; ctx.fillRect(32, 0, 10, h); ctx.fillRect(0, 44, w, 10);
+    } else if (f.type === 'dcross') {
+        ctx.fillStyle = f.bg; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = f.out; ctx.fillRect(30, 0, 14, h); ctx.fillRect(0, 42, w, 14);
+        ctx.fillStyle = f.fg; ctx.fillRect(33, 0, 8, h); ctx.fillRect(0, 45, w, 8);
     } else if (f.type === 'cn') {
         ctx.fillStyle = '#de2910'; ctx.fillRect(0, 0, w, h);
         drawStar(ctx, 27, 31, 8);
