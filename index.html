@@ -31,9 +31,18 @@
         .drop-card { background: #272c3f; border-radius: 12px; padding: 12px; width: 130px; text-align: center; animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; border: 2px solid transparent; }
         .drop-card.Legendary { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, glowOrange 1.6s infinite alternate; }
         .drop-card.Mythic { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, glowRed 1.3s infinite alternate; }
+        .drop-card.Divine { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, glowRainbow 2.5s linear infinite; }
         @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
         @keyframes glowOrange { 0% { box-shadow: 0 0 12px rgba(255,140,0,0.6), inset 0 0 8px rgba(255,140,0,0.2); } 100% { box-shadow: 0 0 28px rgba(255,165,0,1), inset 0 0 14px rgba(255,165,0,0.4); } }
         @keyframes glowRed { 0% { box-shadow: 0 0 14px rgba(255,30,60,0.75), inset 0 0 10px rgba(255,30,60,0.25); } 100% { box-shadow: 0 0 34px rgba(255,30,60,1), inset 0 0 18px rgba(255,30,60,0.5); } }
+        @keyframes glowRainbow {
+            0% { border-color: #ff0055; box-shadow: 0 0 22px #ff0055, inset 0 0 12px rgba(255,0,85,0.4); }
+            20% { border-color: #ff9900; box-shadow: 0 0 26px #ff9900, inset 0 0 12px rgba(255,153,0,0.4); }
+            40% { border-color: #ffee00; box-shadow: 0 0 26px #ffee00, inset 0 0 12px rgba(255,238,0,0.4); }
+            60% { border-color: #00ff88; box-shadow: 0 0 26px #00ff88, inset 0 0 12px rgba(0,255,136,0.4); }
+            80% { border-color: #00ccff; box-shadow: 0 0 26px #00ccff, inset 0 0 12px rgba(0,204,255,0.4); }
+            100% { border-color: #cc00ff; box-shadow: 0 0 22px #cc00ff, inset 0 0 12px rgba(204,0,255,0.4); }
+        }
         h2 { width: 100%; max-width: 960px; margin: 15px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         h2 small { font-size: 0.85rem; color: #8c96b5; font-weight: normal; }
         .album { width: 100%; max-width: 960px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; margin-bottom: 30px; }
@@ -50,6 +59,7 @@
         .Epic { border-color: var(--epic) !important; } .Epic .rarity-tag { background: var(--epic); color: #fff; }
         .Legendary { border-color: var(--legendary) !important; box-shadow: 0 0 14px rgba(255,140,0,0.45); } .Legendary .rarity-tag { background: var(--legendary); color: #000; }
         .Mythic { border-color: var(--mythic) !important; box-shadow: 0 0 18px rgba(255,30,60,0.65); } .Mythic .rarity-tag { background: linear-gradient(45deg, #ff3355, #ff9900); color: #fff; }
+        .Divine { animation: glowRainbow 2.5s linear infinite; } .Divine .rarity-tag { background: linear-gradient(90deg, #ff0055, #ffaa00, #00ff88, #00ccff, #cc00ff); color: #fff; text-shadow: 0 1px 2px #000; }
         .ball-name { font-weight: bold; margin-top: 8px; font-size: 0.95rem; }
         .leaderboard { width: 100%; max-width: 960px; background: var(--card); border-radius: 16px; padding: 15px 20px; display: flex; flex-direction: column; gap: 10px; }
         .lb-row { display: flex; align-items: center; justify-content: space-between; background: #272c3f; padding: 8px 15px; border-radius: 12px; gap: 12px; }
@@ -86,9 +96,10 @@
 <div class="album" id="album"></div>
 <h2><span>🏆 Онлайн таблица лидеров</span><button class="btn-refresh" onclick="loadLeaderboard()">🔄 Обновить рейтинг</button></h2>
 <div class="leaderboard" id="leaderboard"><span style="color:#7f88a8">Загрузка рейтинга...</span></div>
+<script src="config.js"></script>
 <script>
-const SUPABASE_URL = 'https://fpvyqjlzkwhyzajgnoyn.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwdnlxamx6a3doeXphamdub3luIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NjI1NDYsImV4cCI6MjExNDAzODU0Nn0.cm3iZs5BTT82JoV-qsKdLOWDYNEAzSZfenhHmjJ8-1w';
+const DB_URL = typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '';
+const DB_KEY = typeof SUPABASE_KEY !== 'undefined' ? SUPABASE_KEY : '';
 
 const BALLS = [
     { id: 'pl', name: 'Польша', rarity: 'Common', flag: { type: 'h', colors: ['#ffffff', '#dc143c'] }, eyes: 'normal' },
@@ -101,34 +112,36 @@ const BALLS = [
     { id: 'ee', name: 'Эстония', rarity: 'Common', flag: { type: 'h', colors: ['#0072ce', '#000000', '#ffffff'] }, eyes: 'normal' },
     { id: 'lv', name: 'Латвия', rarity: 'Common', flag: { type: 'lv' }, eyes: 'normal' },
     { id: 'lt', name: 'Литва', rarity: 'Common', flag: { type: 'h', colors: ['#fdb913', '#006a44', '#c1272d'] }, eyes: 'happy' },
+    { id: 'ro', name: 'Румыния', rarity: 'Common', flag: { type: 'v', colors: ['#002b7f', '#fcd116', '#ce1126'] }, eyes: 'happy' },
     { id: 'jp', name: 'Япония', rarity: 'Rare', flag: { type: 'jp' }, eyes: 'happy', hat: 'straw' },
     { id: 'br', name: 'Бразилия', rarity: 'Rare', flag: { type: 'br' }, eyes: 'happy' },
     { id: 'se', name: 'Швеция', rarity: 'Rare', flag: { type: 'cross', bg: '#006aa7', fg: '#fecc02' }, eyes: 'normal' },
-    { id: 'kz', name: 'Казахстан', rarity: 'Rare', flag: { type: 'solid', color: '#00afca', accent: '#fec50c' }, eyes: 'serious', shape: 'brick' },
+    { id: 'kz', name: 'Казахстан', rarity: 'Rare', flag: { type: 'kz' }, eyes: 'serious' },
     { id: 'at', name: 'Австрия', rarity: 'Rare', flag: { type: 'h', colors: ['#ed2939', '#ffffff', '#ed2939'] }, eyes: 'normal' },
     { id: 'in', name: 'Индия', rarity: 'Rare', flag: { type: 'in' }, eyes: 'happy' },
+    { id: 'gr', name: 'Греция', rarity: 'Rare', flag: { type: 'gr' }, eyes: 'happy' },
     { id: 'no', name: 'Норвегия', rarity: 'Epic', flag: { type: 'dcross', bg: '#ba0c2f', out: '#ffffff', fg: '#00205b' }, eyes: 'serious', hat: 'viking' },
     { id: 'gb', name: 'Британия', rarity: 'Epic', flag: { type: 'uk' }, eyes: 'monocle' },
     { id: 'cn', name: 'Китай', rarity: 'Epic', flag: { type: 'cn' }, eyes: 'serious' },
+    { id: 'ca', name: 'Канада', rarity: 'Epic', flag: { type: 'ca' }, eyes: 'happy' },
     { id: 'ch', name: 'Швейцария', rarity: 'Legendary', flag: { type: 'ch' }, eyes: 'happy' },
     { id: 'va', name: 'Ватикан', rarity: 'Legendary', flag: { type: 'va' }, eyes: 'happy' },
     { id: 'ru', name: 'Россия', rarity: 'Mythic', flag: { type: 'h', colors: ['#ffffff', '#0039a6', '#d52b1e'] }, eyes: 'serious', hat: 'ushanka' },
-    { id: 'us', name: 'США', rarity: 'Mythic', flag: { type: 'us' }, eyes: 'sunglasses' }
+    { id: 'us', name: 'США', rarity: 'Mythic', flag: { type: 'us' }, eyes: 'sunglasses' },
+    { id: 'aq', name: 'Антарктида', rarity: 'Divine', flag: { type: 'aq' }, eyes: 'happy', hat: 'earmuffs' }
 ];
 const DEFAULT_BALL = { id: 'none', name: 'Нет шара', flag: { type: 'solid', color: '#6b7280' }, eyes: 'normal' };
 const RATES = [
-    { rarity: 'Mythic', chance: 0.015 }, { rarity: 'Legendary', chance: 0.045 },
-    { rarity: 'Epic', chance: 0.14 }, { rarity: 'Rare', chance: 0.30 }, { rarity: 'Common', chance: 0.50 }
+    { rarity: 'Divine', chance: 0.001 }, { rarity: 'Mythic', chance: 0.014 },
+    { rarity: 'Legendary', chance: 0.045 }, { rarity: 'Epic', chance: 0.14 },
+    { rarity: 'Rare', chance: 0.30 }, { rarity: 'Common', chance: 0.50 }
 ];
-const SELL_PRICES = { Common: 25, Rare: 60, Epic: 150, Legendary: 400, Mythic: 1000 };
+const SELL_PRICES = { Common: 25, Rare: 60, Epic: 150, Legendary: 400, Mythic: 1000, Divine: 5000 };
 let saved = JSON.parse(localStorage.getItem('cb_gacha_save')) || {};
 let state = {
     playerId: saved.playerId || ('p_' + Math.random().toString(36).slice(2, 11)),
     nickname: saved.nickname || ('Игрок #' + Math.floor(1000 + Math.random() * 9000)),
-    coins: saved.coins ?? 500,
-    inventory: saved.inventory || {},
-    pity: saved.pity || 0,
-    avatar: saved.avatar || null
+    coins: saved.coins ?? 500, inventory: saved.inventory || {}, pity: saved.pity || 0, avatar: saved.avatar || null
 };
 function save() { localStorage.setItem('cb_gacha_save', JSON.stringify(state)); }
 function drawStar(ctx, cx, cy, r, color = '#ffde00') {
@@ -165,6 +178,11 @@ function drawHat(ctx, hat) {
         ctx.fillStyle = '#7f8c8d';
         ctx.beginPath(); ctx.arc(47, 24, 28, Math.PI, 0); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#bdc3c7'; ctx.fillRect(19, 20, 56, 5); ctx.strokeRect(19, 20, 56, 5);
+    } else if (hat === 'earmuffs') {
+        ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(47, 48, 37, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+        ctx.lineWidth = 2.5; ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(11, 48, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(83, 48, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
 }
 function drawCountryball(canvas, ball) {
@@ -173,10 +191,7 @@ function drawCountryball(canvas, ball) {
     ctx.save();
     ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
     ctx.clearRect(0, 0, w, h); ctx.save();
-    ctx.beginPath();
-    if (ball.shape === 'brick') ctx.roundRect(12, 22, w - 24, h - 34, 8);
-    else ctx.arc(w / 2, h / 2 + 4, 35, 0, Math.PI * 2);
-    ctx.clip();
+    ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 35, 0, Math.PI * 2); ctx.clip();
     const f = ball.flag;
     if (f.type === 'h') {
         const step = 70 / f.colors.length;
@@ -184,6 +199,15 @@ function drawCountryball(canvas, ball) {
     } else if (f.type === 'v') {
         const step = w / f.colors.length;
         f.colors.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(i * step, 0, step + 1, h); });
+    } else if (f.type === 'solid') {
+        ctx.fillStyle = f.color; ctx.fillRect(0, 0, w, h);
+    } else if (f.type === 'aq') {
+        ctx.fillStyle = '#3a75c4'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(35, 42); ctx.lineTo(41, 35); ctx.lineTo(52, 34); ctx.lineTo(62, 41);
+        ctx.lineTo(64, 53); ctx.lineTo(58, 64); ctx.lineTo(48, 67); ctx.lineTo(39, 63);
+        ctx.lineTo(33, 56); ctx.lineTo(29, 50); ctx.lineTo(34, 47); ctx.closePath(); ctx.fill();
     } else if (f.type === 'lv') {
         ctx.fillStyle = '#9e3039'; ctx.fillRect(0, 16, w, 28); ctx.fillRect(0, 58, w, 28);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 44, w, 14);
@@ -191,10 +215,51 @@ function drawCountryball(canvas, ball) {
         ctx.fillStyle = '#ff9933'; ctx.fillRect(0, 16, w, 23.3);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 39.3, w, 23.3);
         ctx.fillStyle = '#138808'; ctx.fillRect(0, 62.6, w, 23.4);
-        ctx.strokeStyle = '#000080'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(w/2, 51, 8, 0, Math.PI*2); ctx.stroke();
-    } else if (f.type === 'solid') {
-        ctx.fillStyle = f.color; ctx.fillRect(0, 0, w, h);
-        if (f.accent) { ctx.fillStyle = f.accent; ctx.beginPath(); ctx.arc(w/2, h/2 + 4, 12, 0, Math.PI*2); ctx.fill(); }
+        ctx.strokeStyle = '#000080'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(w/2, 51, 9.5, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle = '#000080'; ctx.beginPath(); ctx.arc(w/2, 51, 2, 0, Math.PI*2); ctx.fill();
+        ctx.lineWidth = 0.8;
+        for (let i = 0; i < 24; i++) {
+            const ang = (i * 15) * Math.PI / 180;
+            ctx.beginPath(); ctx.moveTo(w/2, 51); ctx.lineTo(w/2 + 9.5 * Math.cos(ang), 51 + 9.5 * Math.sin(ang)); ctx.stroke();
+        }
+    } else if (f.type === 'kz') {
+        ctx.fillStyle = '#00afca'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#fec50c';
+        for (let y = 22; y <= 76; y += 9) { ctx.fillRect(16, y, 4, 5); ctx.fillRect(20, y + 3, 3, 4); }
+        ctx.beginPath(); ctx.arc(51, 49, 10, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = '#fec50c'; ctx.lineWidth = 1.4;
+        for (let i = 0; i < 16; i++) {
+            const a = (i * 22.5) * Math.PI / 180;
+            ctx.beginPath(); ctx.moveTo(51 + 11 * Math.cos(a), 49 + 11 * Math.sin(a)); ctx.lineTo(51 + 15 * Math.cos(a), 49 + 15 * Math.sin(a)); ctx.stroke();
+        }
+        ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(51, 56, 13, 0.25, Math.PI - 0.25); ctx.stroke();
+    } else if (f.type === 'br') {
+        ctx.fillStyle = '#009c3b'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#ffdf00';
+        ctx.beginPath(); ctx.moveTo(w/2, 20); ctx.lineTo(w-14, h/2+4); ctx.lineTo(w/2, h-12); ctx.lineTo(14, h/2+4); ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.beginPath(); ctx.arc(w/2, h/2+4, 14, 0, Math.PI*2); ctx.clip();
+        ctx.fillStyle = '#002776'; ctx.fillRect(30, 35, 34, 34);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(43, 62, 18, -Math.PI*0.72, -Math.PI*0.18); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(42, 54, 1.8, 1.8); ctx.fillRect(49, 57, 1.8, 1.8); ctx.fillRect(54, 53, 1.8, 1.8);
+        ctx.restore();
+    } else if (f.type === 'gr') {
+        for (let i = 0; i < 9; i++) {
+            ctx.fillStyle = i % 2 === 0 ? '#0d5eaf' : '#ffffff';
+            ctx.fillRect(0, 16 + i * 7.8, w, 7.9);
+        }
+        ctx.fillStyle = '#0d5eaf'; ctx.fillRect(12, 16, 36, 39);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(27, 16, 6, 39); ctx.fillRect(12, 32, 36, 6);
+    } else if (f.type === 'ca') {
+        ctx.fillStyle = '#d80621'; ctx.fillRect(0, 0, 28, h); ctx.fillRect(w - 28, 0, 28, h);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(28, 0, w - 56, h);
+        ctx.fillStyle = '#d80621';
+        ctx.beginPath();
+        ctx.moveTo(47, 36); ctx.lineTo(50, 44); ctx.lineTo(57, 43); ctx.lineTo(53, 49);
+        ctx.lineTo(57, 54); ctx.lineTo(49, 55); ctx.lineTo(49, 63); ctx.lineTo(45, 63);
+        ctx.lineTo(45, 55); ctx.lineTo(37, 54); ctx.lineTo(41, 49); ctx.lineTo(37, 43);
+        ctx.lineTo(44, 44); ctx.closePath(); ctx.fill();
     } else if (f.type === 'tr') {
         ctx.fillStyle = '#e30a17'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(38, 51, 13, 0, Math.PI*2); ctx.fill();
@@ -203,10 +268,6 @@ function drawCountryball(canvas, ball) {
     } else if (f.type === 'jp') {
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#bc002d'; ctx.beginPath(); ctx.arc(w/2, h/2 + 4, 14, 0, Math.PI*2); ctx.fill();
-    } else if (f.type === 'br') {
-        ctx.fillStyle = '#009c3b'; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#ffdf00'; ctx.beginPath(); ctx.moveTo(w/2, 18); ctx.lineTo(w-14, h/2+4); ctx.lineTo(w/2, h-10); ctx.lineTo(14, h/2+4); ctx.fill();
-        ctx.fillStyle = '#002776'; ctx.beginPath(); ctx.arc(w/2, h/2+4, 11, 0, Math.PI*2); ctx.fill();
     } else if (f.type === 'cross') {
         ctx.fillStyle = f.bg; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = f.fg; ctx.fillRect(32, 0, 10, h); ctx.fillRect(0, 44, w, 10);
@@ -235,12 +296,9 @@ function drawCountryball(canvas, ball) {
         ctx.fillStyle = '#ffffff'; ctx.fillRect(w/2-7, 0, 14, h); ctx.fillRect(0, h/2-3, w, 14);
         ctx.fillStyle = '#c8102e'; ctx.fillRect(w/2-4, 0, 8, h); ctx.fillRect(0, h/2, w, 8);
     }
-ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.arc(w/2, h/2 + 14, 37, 0, Math.PI); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.arc(w/2, h/2 + 14, 37, 0, Math.PI); ctx.fill();
     ctx.restore();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.beginPath();
-    if (ball.shape === 'brick') ctx.roundRect(12, 22, w - 24, h - 34, 8);
-    else ctx.arc(w / 2, h / 2 + 4, 35, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.arc(w / 2, h / 2 + 4, 35, 0, Math.PI * 2); ctx.stroke();
     if (ball.hat) drawHat(ctx, ball.hat);
     if (ball.eyes === 'sunglasses') {
         ctx.fillStyle = '#111'; ctx.beginPath(); ctx.roundRect(26, 38, 20, 13, 3); ctx.roundRect(49, 38, 20, 13, 3); ctx.fill(); ctx.fillRect(45, 41, 5, 3);
@@ -258,13 +316,13 @@ function drawEye(ctx, x, y, r, mood) {
     if (mood === 'serious') { ctx.beginPath(); ctx.moveTo(x - r, y - 3); ctx.lineTo(x + r, y - 3); ctx.stroke(); }
 }
 async function syncLeaderboard() {
-    if (!SUPABASE_URL.startsWith('http')) return;
+    if (!DB_URL.startsWith('http') || !DB_KEY || DB_KEY.startsWith('ВСТАВЬ')) return;
     const collected = BALLS.filter(b => state.inventory[b.id] > 0).length;
     const activeAva = (state.avatar && state.inventory[state.avatar] > 0) ? state.avatar : 'none';
     try {
-        await fetch(`${SUPABASE_URL}/rest/v1/leaderboard`, {
+        await fetch(`${DB_URL}/rest/v1/leaderboard`, {
             method: 'POST',
-            headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' },
+            headers: { 'apikey': DB_KEY, 'Authorization': `Bearer ${DB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' },
             body: JSON.stringify({ player_id: state.playerId, nickname: state.nickname, avatar: activeAva, collected: collected, updated_at: new Date().toISOString() })
         });
         loadLeaderboard();
@@ -272,13 +330,13 @@ async function syncLeaderboard() {
 }
 async function loadLeaderboard() {
     const box = document.getElementById('leaderboard');
-    if (!SUPABASE_URL.startsWith('http')) {
-        box.innerHTML = '<span style="color:#f39c12">Укажи SUPABASE_URL и SUPABASE_KEY в коде, чтобы включить онлайн-рейтинг.</span>';
+    if (!DB_URL.startsWith('http') || !DB_KEY || DB_KEY.startsWith('ВСТАВЬ')) {
+        box.innerHTML = '<span style="color:#f39c12">Файл config.js не найден или в нём не указаны ключи Supabase.</span>';
         return;
     }
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/leaderboard?select=*&order=collected.desc,updated_at.asc&limit=20`, {
-            headers: { 'apikey': SUPABASE_KEY }
+        const res = await fetch(`${DB_URL}/rest/v1/leaderboard?select=*&order=collected.desc,updated_at.asc&limit=20`, {
+            headers: { 'apikey': DB_KEY, 'Authorization': `Bearer ${DB_KEY}` }
         });
         const rows = await res.json();
         box.innerHTML = '';
@@ -299,7 +357,7 @@ async function loadLeaderboard() {
             score.textContent = `🌍 ${row.collected} / ${BALLS.length}`;
             div.appendChild(left); div.appendChild(score); box.appendChild(div);
         });
-    } catch (e) { box.innerHTML = '<span style="color:#e74c3c">Ошибка загрузки рейтинга. Проверь ключи Supabase.</span>'; }
+    } catch (e) { box.innerHTML = '<span style="color:#e74c3c">Ошибка загрузки рейтинга. Проверь ключи в config.js.</span>'; }
 }
 function changeNick(val) {
     const clean = val.trim().slice(0, 16);
@@ -337,7 +395,7 @@ function rollOne() {
         const r = Math.random(); let acc = 0;
         for (const item of RATES) { acc += item.chance; if (r <= acc) { chosenRarity = item.rarity; break; } }
     }
-    if (chosenRarity === 'Mythic') state.pity = 0;
+    if (chosenRarity === 'Mythic' || chosenRarity === 'Divine') state.pity = 0;
     const pool = BALLS.filter(b => b.rarity === chosenRarity);
     return pool[Math.floor(Math.random() * pool.length)];
 }
