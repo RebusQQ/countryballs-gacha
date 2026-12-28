@@ -10,9 +10,10 @@
         body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
         header { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 15px 25px; border-radius: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); flex-wrap: wrap; gap: 15px; }
         .header-left { display: flex; flex-direction: column; gap: 10px; flex: 1; }
-        .stats { font-size: 1.1rem; font-weight: bold; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .stats { font-size: 1.05rem; font-weight: bold; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
         .coins { color: #ffd700; }
-        .pity-badge { background: rgba(255, 51, 85, 0.15); border: 1px solid var(--mythic); color: #ff8095; padding: 3px 10px; border-radius: 8px; font-size: 0.9rem; }
+        .pity-badge { background: rgba(255, 51, 85, 0.15); border: 1px solid var(--mythic); color: #ff8095; padding: 3px 10px; border-radius: 8px; font-size: 0.85rem; }
+        .nick-input { background: #12141d; border: 1px solid #3a415a; color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 0.9rem; width: 145px; font-weight: bold; }
         .controls { display: flex; gap: 8px; flex-wrap: wrap; }
         .avatar-box { display: flex; flex-direction: column; align-items: center; background: #272c3f; padding: 8px 12px; border-radius: 14px; border: 2px solid #3a415a; cursor: pointer; transition: transform 0.15s, border-color 0.2s; min-width: 95px; }
         .avatar-box:hover { transform: scale(1.04); border-color: #6c78a6; }
@@ -25,6 +26,7 @@
         .btn-pull10 { background: linear-gradient(45deg, #9b59b6, #e74c3c); color: #fff; }
         .btn-sell { background: #f39c12; color: #000; }
         .btn-reset { background: #e74c3c; color: #fff; }
+        .btn-refresh { background: #2e344b; color: #fff; padding: 6px 12px; font-size: 0.85rem; }
         .gacha-stage { width: 100%; max-width: 960px; min-height: 220px; background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 25px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 15px; border: 2px dashed #2e344b; }
         .drop-card { background: #272c3f; border-radius: 12px; padding: 12px; width: 130px; text-align: center; animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; border: 2px solid transparent; }
         .drop-card.Legendary { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, glowOrange 1.6s infinite alternate; }
@@ -32,9 +34,9 @@
         @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
         @keyframes glowOrange { 0% { box-shadow: 0 0 12px rgba(255,140,0,0.6), inset 0 0 8px rgba(255,140,0,0.2); } 100% { box-shadow: 0 0 28px rgba(255,165,0,1), inset 0 0 14px rgba(255,165,0,0.4); } }
         @keyframes glowRed { 0% { box-shadow: 0 0 14px rgba(255,30,60,0.75), inset 0 0 10px rgba(255,30,60,0.25); } 100% { box-shadow: 0 0 34px rgba(255,30,60,1), inset 0 0 18px rgba(255,30,60,0.5); } }
-        h2 { width: 100%; max-width: 960px; margin: 10px 0 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        h2 { width: 100%; max-width: 960px; margin: 15px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         h2 small { font-size: 0.85rem; color: #8c96b5; font-weight: normal; }
-        .album { width: 100%; max-width: 960px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; }
+        .album { width: 100%; max-width: 960px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; margin-bottom: 30px; }
         .ball-slot { background: var(--card); border-radius: 12px; padding: 15px 10px; text-align: center; border: 2px solid #2a2f42; position: relative; transition: transform 0.15s; }
         .ball-slot:not(.locked) { cursor: pointer; }
         .ball-slot:not(.locked):hover { transform: translateY(-3px); }
@@ -49,14 +51,21 @@
         .Legendary { border-color: var(--legendary) !important; box-shadow: 0 0 14px rgba(255,140,0,0.45); } .Legendary .rarity-tag { background: var(--legendary); color: #000; }
         .Mythic { border-color: var(--mythic) !important; box-shadow: 0 0 18px rgba(255,30,60,0.65); } .Mythic .rarity-tag { background: linear-gradient(45deg, #ff3355, #ff9900); color: #fff; }
         .ball-name { font-weight: bold; margin-top: 8px; font-size: 0.95rem; }
+        .leaderboard { width: 100%; max-width: 960px; background: var(--card); border-radius: 16px; padding: 15px 20px; display: flex; flex-direction: column; gap: 10px; }
+        .lb-row { display: flex; align-items: center; justify-content: space-between; background: #272c3f; padding: 8px 15px; border-radius: 12px; gap: 12px; }
+        .lb-row.me { border: 2px solid #2ecc71; background: #23332d; }
+        .lb-left { display: flex; align-items: center; gap: 12px; font-weight: bold; }
+        .lb-rank { font-size: 1.1rem; width: 32px; color: #ffd700; }
+        .lb-score { font-weight: bold; color: #4da6ff; font-size: 1rem; }
     </style>
 </head>
 <body>
 <header>
     <div class="header-left">
         <div class="stats">
-            <span>💰 Монеты: <span class="coins" id="coins">500</span></span>
-            <span>🌍 Собрано: <span id="collected">0</span>/<span id="total">0</span></span>
+            <span>👤 <input type="text" id="nickInput" class="nick-input" maxlength="16" placeholder="Твой ник" onchange="changeNick(this.value)"></span>
+            <span>💰 <span class="coins" id="coins">500</span></span>
+            <span>🌍 <span id="collected">0</span>/<span id="total">0</span></span>
             <span class="pity-badge">🔥 До Mythic: <span id="pityLeft">100</span></span>
         </div>
         <div class="controls">
@@ -75,7 +84,12 @@
 <div class="gacha-stage" id="stage"><span style="color:#7f88a8">Нажми «Крутка», чтобы выбить свой первый Countryball!</span></div>
 <h2><span>📖 Альбом коллекции</span><small>Нажми на открытый шар, чтобы поставить на аватарку</small></h2>
 <div class="album" id="album"></div>
+<h2><span>🏆 Онлайн таблица лидеров</span><button class="btn-refresh" onclick="loadLeaderboard()">🔄 Обновить рейтинг</button></h2>
+<div class="leaderboard" id="leaderboard"><span style="color:#7f88a8">Загрузка рейтинга...</span></div>
 <script>
+const SUPABASE_URL = 'https://fpvyqjlzkwhyzajgnoyn.supabase.co/rest/v1/';
+const SUPABASE_KEY = 'sb_publishable_YOgGqyOBCeWq1Njm077b9A_m5L9AsBZ';
+
 const BALLS = [
     { id: 'pl', name: 'Польша', rarity: 'Common', flag: { type: 'h', colors: ['#ffffff', '#dc143c'] }, eyes: 'normal' },
     { id: 'tr', name: 'Турция', rarity: 'Common', flag: { type: 'tr' }, eyes: 'serious' },
@@ -108,7 +122,14 @@ const RATES = [
 ];
 const SELL_PRICES = { Common: 25, Rare: 60, Epic: 150, Legendary: 400, Mythic: 1000 };
 let saved = JSON.parse(localStorage.getItem('cb_gacha_save')) || {};
-let state = { coins: saved.coins ?? 500, inventory: saved.inventory || {}, pity: saved.pity || 0, avatar: saved.avatar || null };
+let state = {
+    playerId: saved.playerId || ('p_' + Math.random().toString(36).slice(2, 11)),
+    nickname: saved.nickname || ('Игрок #' + Math.floor(1000 + Math.random() * 9000)),
+    coins: saved.coins ?? 500,
+    inventory: saved.inventory || {},
+    pity: saved.pity || 0,
+    avatar: saved.avatar || null
+};
 function save() { localStorage.setItem('cb_gacha_save', JSON.stringify(state)); }
 function drawStar(ctx, cx, cy, r, color = '#ffde00') {
     ctx.fillStyle = color; ctx.beginPath();
@@ -236,18 +257,64 @@ function drawEye(ctx, x, y, r, mood) {
     ctx.fill(); ctx.stroke();
     if (mood === 'serious') { ctx.beginPath(); ctx.moveTo(x - r, y - 3); ctx.lineTo(x + r, y - 3); ctx.stroke(); }
 }
+async function syncLeaderboard() {
+    if (!SUPABASE_URL.startsWith('http')) return;
+    const collected = BALLS.filter(b => state.inventory[b.id] > 0).length;
+    const activeAva = (state.avatar && state.inventory[state.avatar] > 0) ? state.avatar : 'none';
+    try {
+        await fetch(`${SUPABASE_URL}/rest/v1/leaderboard`, {
+            method: 'POST',
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' },
+            body: JSON.stringify({ player_id: state.playerId, nickname: state.nickname, avatar: activeAva, collected: collected, updated_at: new Date().toISOString() })
+        });
+        loadLeaderboard();
+    } catch (e) { console.error(e); }
+}
+async function loadLeaderboard() {
+    const box = document.getElementById('leaderboard');
+    if (!SUPABASE_URL.startsWith('http')) {
+        box.innerHTML = '<span style="color:#f39c12">Укажи SUPABASE_URL и SUPABASE_KEY в коде, чтобы включить онлайн-рейтинг.</span>';
+        return;
+    }
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/leaderboard?select=*&order=collected.desc,updated_at.asc&limit=20`, {
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+        });
+        const rows = await res.json();
+        box.innerHTML = '';
+        if (!rows.length) { box.innerHTML = '<span style="color:#7f88a8">Пока никого нет. Выбей первый шар, чтобы попасть в топ!</span>'; return; }
+        rows.forEach((row, idx) => {
+            const div = document.createElement('div');
+            div.className = `lb-row ${row.player_id === state.playerId ? 'me' : ''}`;
+            const canvas = document.createElement('canvas'); canvas.width = 44; canvas.height = 44;
+            const ballObj = BALLS.find(b => b.id === row.avatar) || DEFAULT_BALL;
+            drawCountryball(canvas, ballObj);
+            const left = document.createElement('div'); left.className = 'lb-left';
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = row.nickname + (row.player_id === state.playerId ? ' (Ты)' : '');
+            left.innerHTML = `<span class="lb-rank">${medal}</span>`;
+            left.appendChild(canvas); left.appendChild(nameSpan);
+            const score = document.createElement('div'); score.className = 'lb-score';
+            score.textContent = `🌍 ${row.collected} / ${BALLS.length}`;
+            div.appendChild(left); div.appendChild(score); box.appendChild(div);
+        });
+    } catch (e) { box.innerHTML = '<span style="color:#e74c3c">Ошибка загрузки рейтинга. Проверь ключи Supabase.</span>'; }
+}
+function changeNick(val) {
+    const clean = val.trim().slice(0, 16);
+    if (clean) { state.nickname = clean; save(); syncLeaderboard(); }
+    updateUI();
+}
 function earnCoins() { state.coins += 250; save(); updateUI(); }
 function scrollToAlbum() { document.getElementById('album').scrollIntoView({ behavior: 'smooth' }); }
 function setAvatar(id) {
     if (!state.inventory[id]) return;
-    state.avatar = id; save(); updateUI();
+    state.avatar = id; save(); updateUI(); syncLeaderboard();
 }
 function getDuplicateValue() {
     let total = 0;
-    BALLS.forEach(b => {
-        const count = state.inventory[b.id] || 0;
-        if (count > 1) total += (count - 1) * SELL_PRICES[b.rarity];
-    });
+    BALLS.forEach(b => { const count = state.inventory[b.id] || 0; if (count > 1) total += (count - 1) * SELL_PRICES[b.rarity]; });
     return total;
 }
 function sellDuplicates() {
@@ -258,16 +325,15 @@ function sellDuplicates() {
 }
 function resetProgress() {
     if (!confirm('Точно сбросить все монеты, гарант и коллекцию?')) return;
-    state = { coins: 500, inventory: {}, pity: 0, avatar: null };
+    state.coins = 500; state.inventory = {}; state.pity = 0; state.avatar = null;
     document.getElementById('stage').innerHTML = '<span style="color:#7f88a8">Прогресс сброшен. Нажми «Крутка»!</span>';
-    save(); updateUI();
+    save(); updateUI(); syncLeaderboard();
 }
 function rollOne() {
     state.pity = (state.pity || 0) + 1;
     let chosenRarity = 'Common';
-    if (state.pity >= 100) {
-        chosenRarity = 'Mythic';
-    } else {
+    if (state.pity >= 100) { chosenRarity = 'Mythic'; }
+    else {
         const r = Math.random(); let acc = 0;
         for (const item of RATES) { acc += item.chance; if (r <= acc) { chosenRarity = item.rarity; break; } }
     }
@@ -290,9 +356,10 @@ function pullGacha(times) {
         card.innerHTML = `<div class="ball-name">${drop.name}</div><div class="rarity-tag">${drop.rarity}</div>`;
         card.prepend(canvas); stage.appendChild(card);
     }
-    save(); updateUI();
+    save(); updateUI(); syncLeaderboard();
 }
 function updateUI() {
+    document.getElementById('nickInput').value = state.nickname;
     document.getElementById('coins').textContent = state.coins;
     document.getElementById('pityLeft').textContent = 100 - (state.pity || 0);
     document.getElementById('btn1').disabled = state.coins < 100;
@@ -304,11 +371,9 @@ function updateUI() {
     const ownedCount = BALLS.filter(b => state.inventory[b.id] > 0).length;
     document.getElementById('collected').textContent = ownedCount;
     document.getElementById('total').textContent = BALLS.length;
-
     const avaBall = (state.avatar && state.inventory[state.avatar] > 0) ? BALLS.find(b => b.id === state.avatar) : DEFAULT_BALL;
     drawCountryball(document.getElementById('avatarCanvas'), avaBall);
     document.getElementById('avatarName').textContent = avaBall.name;
-
     const album = document.getElementById('album'); album.innerHTML = '';
     BALLS.forEach(ball => {
         const count = state.inventory[ball.id] || 0;
@@ -322,7 +387,7 @@ function updateUI() {
         slot.prepend(canvas); album.appendChild(slot);
     });
 }
-updateUI();
+save(); updateUI(); syncLeaderboard();
 </script>
 </body>
 </html>
