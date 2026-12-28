@@ -21,8 +21,12 @@
         .btn-sell { background: #f39c12; color: #000; }
         .btn-reset { background: #e74c3c; color: #fff; }
         .gacha-stage { width: 100%; max-width: 900px; min-height: 220px; background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 25px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 15px; border: 2px dashed #2e344b; }
-        .drop-card { background: #272c3f; border-radius: 12px; padding: 12px; width: 130px; text-align: center; animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 2px solid transparent; }
+        .drop-card { background: #272c3f; border-radius: 12px; padding: 12px; width: 130px; text-align: center; animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; border: 2px solid transparent; }
+        .drop-card.Legendary { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, glowOrange 1.6s infinite alternate; }
+        .drop-card.Mythic { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, glowRed 1.3s infinite alternate; }
         @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes glowOrange { 0% { box-shadow: 0 0 12px rgba(255,140,0,0.6), inset 0 0 8px rgba(255,140,0,0.2); } 100% { box-shadow: 0 0 28px rgba(255,165,0,1), inset 0 0 14px rgba(255,165,0,0.4); } }
+        @keyframes glowRed { 0% { box-shadow: 0 0 14px rgba(255,30,60,0.75), inset 0 0 10px rgba(255,30,60,0.25); } 100% { box-shadow: 0 0 34px rgba(255,30,60,1), inset 0 0 18px rgba(255,30,60,0.5); } }
         h2 { width: 100%; max-width: 900px; margin: 10px 0 15px; }
         .album { width: 100%; max-width: 900px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; }
         .ball-slot { background: var(--card); border-radius: 12px; padding: 15px 10px; text-align: center; border: 2px solid #2a2f42; position: relative; }
@@ -32,8 +36,8 @@
         .Common { border-color: var(--common) !important; } .Common .rarity-tag { background: var(--common); color: #000; }
         .Rare { border-color: var(--rare) !important; } .Rare .rarity-tag { background: var(--rare); color: #000; }
         .Epic { border-color: var(--epic) !important; } .Epic .rarity-tag { background: var(--epic); color: #fff; }
-        .Legendary { border-color: var(--legendary) !important; box-shadow: 0 0 12px rgba(255,170,0,0.3); } .Legendary .rarity-tag { background: var(--legendary); color: #000; }
-        .Mythic { border-color: var(--mythic) !important; box-shadow: 0 0 18px rgba(255,51,85,0.65); } .Mythic .rarity-tag { background: linear-gradient(45deg, #ff3355, #ff9900); color: #fff; }
+        .Legendary { border-color: var(--legendary) !important; box-shadow: 0 0 14px rgba(255,140,0,0.45); } .Legendary .rarity-tag { background: var(--legendary); color: #000; }
+        .Mythic { border-color: var(--mythic) !important; box-shadow: 0 0 18px rgba(255,30,60,0.65); } .Mythic .rarity-tag { background: linear-gradient(45deg, #ff3355, #ff9900); color: #fff; }
         .ball-name { font-weight: bold; margin-top: 8px; font-size: 0.95rem; }
     </style>
 </head>
@@ -60,11 +64,15 @@ const BALLS = [
     { id: 'ua', name: 'Украина', rarity: 'Common', flag: { type: 'h', colors: ['#0057b7', '#ffd700'] }, eyes: 'normal' },
     { id: 'it', name: 'Италия', rarity: 'Common', flag: { type: 'v', colors: ['#009246', '#ffffff', '#ce2b37'] }, eyes: 'happy' },
     { id: 'be', name: 'Бельгия', rarity: 'Common', flag: { type: 'v', colors: ['#000000', '#fdda24', '#ef3340'] }, eyes: 'happy' },
+    { id: 'ee', name: 'Эстония', rarity: 'Common', flag: { type: 'h', colors: ['#0072ce', '#000000', '#ffffff'] }, eyes: 'normal' },
+    { id: 'lv', name: 'Латвия', rarity: 'Common', flag: { type: 'lv' }, eyes: 'normal' },
+    { id: 'lt', name: 'Литва', rarity: 'Common', flag: { type: 'h', colors: ['#fdb913', '#006a44', '#c1272d'] }, eyes: 'happy' },
     { id: 'jp', name: 'Япония', rarity: 'Rare', flag: { type: 'jp' }, eyes: 'happy', hat: 'straw' },
     { id: 'br', name: 'Бразилия', rarity: 'Rare', flag: { type: 'br' }, eyes: 'happy' },
     { id: 'se', name: 'Швеция', rarity: 'Rare', flag: { type: 'cross', bg: '#006aa7', fg: '#fecc02' }, eyes: 'normal' },
     { id: 'kz', name: 'Казахстан', rarity: 'Rare', flag: { type: 'solid', color: '#00afca', accent: '#fec50c' }, eyes: 'serious', shape: 'brick' },
     { id: 'at', name: 'Австрия', rarity: 'Rare', flag: { type: 'h', colors: ['#ed2939', '#ffffff', '#ed2939'] }, eyes: 'normal' },
+    { id: 'in', name: 'Индия', rarity: 'Rare', flag: { type: 'in' }, eyes: 'happy' },
     { id: 'no', name: 'Норвегия', rarity: 'Epic', flag: { type: 'dcross', bg: '#ba0c2f', out: '#ffffff', fg: '#00205b' }, eyes: 'serious', hat: 'viking' },
     { id: 'gb', name: 'Британия', rarity: 'Epic', flag: { type: 'uk' }, eyes: 'monocle' },
     { id: 'cn', name: 'Китай', rarity: 'Epic', flag: { type: 'cn' }, eyes: 'serious' },
@@ -131,6 +139,14 @@ function drawCountryball(canvas, ball) {
     } else if (f.type === 'v') {
         const step = w / f.colors.length;
         f.colors.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(i * step, 0, step + 1, h); });
+    } else if (f.type === 'lv') {
+        ctx.fillStyle = '#9e3039'; ctx.fillRect(0, 16, w, 28); ctx.fillRect(0, 58, w, 28);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 44, w, 14);
+    } else if (f.type === 'in') {
+        ctx.fillStyle = '#ff9933'; ctx.fillRect(0, 16, w, 23.3);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 39.3, w, 23.3);
+        ctx.fillStyle = '#138808'; ctx.fillRect(0, 62.6, w, 23.4);
+        ctx.strokeStyle = '#000080'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(w/2, 51, 8, 0, Math.PI*2); ctx.stroke();
     } else if (f.type === 'solid') {
         ctx.fillStyle = f.color; ctx.fillRect(0, 0, w, h);
         if (f.accent) { ctx.fillStyle = f.accent; ctx.beginPath(); ctx.arc(w/2, h/2 + 4, 12, 0, Math.PI*2); ctx.fill(); }
@@ -174,6 +190,7 @@ function drawCountryball(canvas, ball) {
         ctx.fillStyle = '#ffffff'; ctx.fillRect(w/2-7, 0, 14, h); ctx.fillRect(0, h/2-3, w, 14);
         ctx.fillStyle = '#c8102e'; ctx.fillRect(w/2-4, 0, 8, h); ctx.fillRect(0, h/2, w, 8);
     }
+
     ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.arc(w/2, h/2 + 14, 37, 0, Math.PI); ctx.fill();
     ctx.restore();
     ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.beginPath();
@@ -265,3 +282,4 @@ updateUI();
 </script>
 </body>
 </html>
+
