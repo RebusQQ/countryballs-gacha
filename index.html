@@ -19,7 +19,7 @@
             <span class="pity-badge">🔥 До Mythic: <span id="pityLeft">100</span></span>
         </div>
         <div class="controls">
-            <button class="btn-work" onclick="earnCoins()">⛏️ Добыть (+250)</button>
+            <button class="btn-work" id="btnWork" onclick="earnCoins()">⛏️ Добыть (+500)</button>
             <button class="btn-pull1" id="btn1" onclick="pullGacha(1)">🎲 x1 (100)</button>
             <button class="btn-pull10" id="btn10" onclick="pullGacha(10)">🔥 x10 (900)</button>
             <button class="btn-sell" id="btnSell" onclick="sellDuplicates()">♻️ Продать дубли (+0)</button>
@@ -97,7 +97,8 @@ let state = {
     coins: saved.coins ?? 500, inventory: saved.inventory || {}, pity: saved.pity || 0, avatar: saved.avatar || null,
     isCreator: Boolean(saved.isCreator && CREATOR_PASS),
     showTrades: saved.showTrades !== false,
-    showLeaderboard: saved.showLeaderboard !== false
+    showLeaderboard: saved.showLeaderboard !== false,
+    workReadyAt: saved.workReadyAt || 0
 };
 function save() { localStorage.setItem('cb_gacha_save', JSON.stringify(state)); }
 function getFullNick() { return state.nickname + (state.isCreator ? CREATOR_SUFFIX : ''); }
@@ -312,7 +313,26 @@ function changeNick(val) {
     if (clean) { state.nickname = clean; save(); syncLeaderboard(); }
     updateUI();
 }
-function earnCoins() { state.coins += 250; save(); updateUI(); }
+function updateWorkBtn() {
+    const btn = document.getElementById('btnWork');
+    if (!btn) return;
+    const left = Math.ceil(((state.workReadyAt || 0) - Date.now()) / 1000);
+    if (left > 0) {
+        btn.disabled = true;
+        btn.textContent = `⏳ Жди ${left}с`;
+    } else {
+        btn.disabled = false;
+        btn.textContent = '⛏️ Добыть (+500)';
+    }
+}
+function earnCoins() {
+    if (Date.now() < (state.workReadyAt || 0)) return;
+    state.coins += 500;
+    state.workReadyAt = Date.now() + 15000;
+    save();
+    updateUI();
+}
+setInterval(updateWorkBtn, 250);
 function scrollToAlbum() { document.getElementById('album').scrollIntoView({ behavior: 'smooth' }); }
 function setAvatar(id) { if (state.inventory[id]) { state.avatar = id; save(); updateUI(); syncLeaderboard(); } }
 function getDuplicateValue() {
@@ -392,6 +412,7 @@ function updateUI() {
     document.getElementById('adminBar').classList.toggle('active', state.isCreator);
     document.getElementById('coins').textContent = state.coins;
     document.getElementById('pityLeft').textContent = 100 - (state.pity || 0);
+    updateWorkBtn();
     document.getElementById('btn1').disabled = state.coins < 100;
     document.getElementById('btn10').disabled = state.coins < 900;
     const dupVal = getDuplicateValue();
