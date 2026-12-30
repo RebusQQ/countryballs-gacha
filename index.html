@@ -13,6 +13,7 @@
             <span>👤 <input type="text" id="nickInput" class="nick-input" maxlength="16" placeholder="Твой ник" onchange="changeNick(this.value)"></span>
             <span id="creatorHeaderBadge" class="creator-tag" style="display:none">👑 Создатель</span>
             <button class="btn-refresh" style="padding:4px 8px" onclick="unlockCreator()" title="Вход для создателя">🔑</button>
+            <button class="btn-refresh" style="padding:4px 8px" onclick="toggleSettings(true)" title="Настройки">⚙️</button>
             <span>💰 <span class="coins" id="coins">500</span></span>
             <span>🌍 <span id="collected">0</span>/<span id="total">0</span></span>
             <span class="pity-badge">🔥 До Mythic: <span id="pityLeft">100</span></span>
@@ -42,8 +43,8 @@
 <div class="filter-bar" id="eraBar"></div>
 <div class="filter-bar" id="filterBar"></div>
 <div class="album" id="album"></div>
-<h2><span>🤝 Рынок обменов</span><button class="btn-refresh" onclick="loadTrades()">🔄 Обновить рынок</button></h2>
-<div class="panel-box">
+<h2 id="tradeHeader"><span>🤝 Рынок обменов</span><button class="btn-refresh" onclick="loadTrades()">🔄 Обновить рынок</button></h2>
+<div class="panel-box" id="tradeSection">
     <div class="trade-form">
         <span>Отдаю:</span><select id="offerSelect" class="trade-select"></select>
         <span>Хочу:</span><select id="wantSelect" class="trade-select"></select>
@@ -51,13 +52,27 @@
     </div>
     <div id="tradesList"><span style="color:#7f88a8">Загрузка предложений...</span></div>
 </div>
-<h2><span>🏆 Онлайн таблица лидеров</span><button class="btn-refresh" onclick="loadLeaderboard()">🔄 Обновить рейтинг</button></h2>
+<h2 id="lbHeader"><span>🏆 Онлайн таблица лидеров</span><button class="btn-refresh" onclick="loadLeaderboard()">🔄 Обновить рейтинг</button></h2>
 <div class="panel-box" id="leaderboard"><span style="color:#7f88a8">Загрузка рейтинга...</span></div>
 <div class="modal-bg" id="oddsModal" onclick="if(event.target===this) toggleOdds(false)">
     <div class="modal-box">
         <h3><span>ℹ️ Шансы и цены дублей</span><button class="btn-refresh" onclick="toggleOdds(false)">✖</button></h3>
         <div id="oddsList"></div>
         <div class="modal-note">🔥 <b>Гарант (Pity):</b> если за 99 круток не выпал шар редкости <b>Mythic</b> или выше, на 100-й крутке <b>Mythic</b> выпадает со 100% вероятностью.</div>
+    </div>
+</div>
+<div class="modal-bg" id="settingsModal" onclick="if(event.target===this) toggleSettings(false)">
+    <div class="modal-box">
+        <h3><span>⚙️ Настройки</span><button class="btn-refresh" onclick="toggleSettings(false)">✖</button></h3>
+        <label class="rate-row" style="cursor:pointer">
+            <span>🤝 Рынок обменов</span>
+            <input type="checkbox" id="chkTrades" style="width:18px;height:18px;cursor:pointer" onchange="updateSetting('showTrades', this.checked)">
+        </label>
+        <label class="rate-row" style="cursor:pointer">
+            <span>🏆 Таблица лидеров</span>
+            <input type="checkbox" id="chkLeaderboard" style="width:18px;height:18px;cursor:pointer" onchange="updateSetting('showLeaderboard', this.checked)">
+        </label>
+        <div class="modal-note">Отключённые разделы скрываются с экрана и не тратят интернет-трафик на обновление.</div>
     </div>
 </div>
 <script src="config.js"></script>
@@ -80,12 +95,37 @@ let state = {
     playerId: saved.playerId || ('p_' + Math.random().toString(36).slice(2, 11)),
     nickname: (saved.nickname || ('Игрок #' + Math.floor(1000 + Math.random() * 9000))).replace(/\[?создател[^\]]*\]?/gi, '').trim(),
     coins: saved.coins ?? 500, inventory: saved.inventory || {}, pity: saved.pity || 0, avatar: saved.avatar || null,
-    isCreator: Boolean(saved.isCreator && CREATOR_PASS)
+    isCreator: Boolean(saved.isCreator && CREATOR_PASS),
+    showTrades: saved.showTrades !== false,
+    showLeaderboard: saved.showLeaderboard !== false
 };
 function save() { localStorage.setItem('cb_gacha_save', JSON.stringify(state)); }
 function getFullNick() { return state.nickname + (state.isCreator ? CREATOR_SUFFIX : ''); }
 function dbHeaders(extra = {}) { return Object.assign({ 'apikey': DB_KEY, 'Authorization': `Bearer ${DB_KEY}`, 'Content-Type': 'application/json' }, extra); }
 
+function toggleSettings(show) {
+    const modal = document.getElementById('settingsModal');
+    if (show) {
+        document.getElementById('chkTrades').checked = state.showTrades;
+        document.getElementById('chkLeaderboard').checked = state.showLeaderboard;
+        modal.classList.add('open');
+    } else {
+        modal.classList.remove('open');
+    }
+}
+function updateSetting(key, val) {
+    state[key] = val;
+    save();
+    applyVisibility();
+    if (key === 'showTrades' && val) loadTrades();
+    if (key === 'showLeaderboard' && val) loadLeaderboard();
+}
+function applyVisibility() {
+    document.getElementById('tradeHeader').style.display = state.showTrades ? 'flex' : 'none';
+    document.getElementById('tradeSection').style.display = state.showTrades ? 'flex' : 'none';
+    document.getElementById('lbHeader').style.display = state.showLeaderboard ? 'flex' : 'none';
+    document.getElementById('leaderboard').style.display = state.showLeaderboard ? 'flex' : 'none';
+}
 function unlockCreator() {
     if (!CREATOR_PASS) { alert('Добавь const ADMIN_SECRET = "твой_пароль"; в файл config.js!'); return; }
     if (state.isCreator) {
@@ -177,6 +217,7 @@ async function acceptTrade(trade) {
     save(); updateUI(); syncLeaderboard(); loadTrades();
 }
 async function loadTrades() {
+    if (!state.showTrades) return;
     const box = document.getElementById('tradesList');
     if (!DB_URL.startsWith('http') || !DB_KEY) { box.innerHTML = '<span style="color:#f39c12">Подключи Supabase в config.js.</span>'; return; }
     try {
@@ -208,19 +249,19 @@ async function loadTrades() {
             pair.appendChild(sellerSpan);
             const btn = document.createElement('button');
             if (isMine || state.isCreator) {
-            btn.className = 'btn-reset';
-            btn.textContent = isMine ? '❌ Отменить' : '🗑️ Удалить (Админ)';
-            btn.onclick = () => cancelTrade(t);
+                btn.className = 'btn-reset';
+                btn.textContent = isMine ? '❌ Отменить' : '🗑️ Удалить (Админ)';
+                btn.onclick = () => cancelTrade(t);
             } else {
-            const canBuy = (state.inventory[t.want_ball] || 0) > 0;
-            btn.className = 'btn-work'; btn.disabled = !canBuy;
-            btn.textContent = canBuy ? '🤝 Обменять' : Нет: ${wantBall.name};
-            btn.onclick = () => acceptTrade(t);
+                const canBuy = (state.inventory[t.want_ball] || 0) > 0;
+                btn.className = 'btn-work'; btn.disabled = !canBuy;
+                btn.textContent = canBuy ? '🤝 Обменять' : `Нет: ${wantBall.name}`;
+                btn.onclick = () => acceptTrade(t);
             }
             row.appendChild(pair); row.appendChild(btn); box.appendChild(row);
-            });
-            } catch (e) { box.innerHTML = <span style="color:#e74c3c">Ошибка рынка: ${e.message}</span>; }
-            }
+        });
+    } catch (e) { box.innerHTML = `<span style="color:#e74c3c">Ошибка рынка: ${e.message}</span>`; }
+}
 async function syncLeaderboard() {
     if (!DB_URL.startsWith('http') || !DB_KEY || DB_KEY.startsWith('ВСТАВЬ')) return;
     const collected = BALLS.filter(b => state.inventory[b.id] > 0).length;
@@ -230,10 +271,11 @@ async function syncLeaderboard() {
             method: 'POST', headers: dbHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
             body: JSON.stringify({ player_id: state.playerId, nickname: getFullNick(), avatar: activeAva, collected: collected, updated_at: new Date().toISOString() })
         });
-        loadLeaderboard();
+        if (state.showLeaderboard) loadLeaderboard();
     } catch (e) { console.error(e); }
 }
 async function loadLeaderboard() {
+    if (!state.showLeaderboard) return;
     const box = document.getElementById('leaderboard');
     if (!DB_URL.startsWith('http') || !DB_KEY || DB_KEY.startsWith('ВСТАВЬ')) { box.innerHTML = '<span style="color:#f39c12">Проверь config.js.</span>'; return; }
     try {
@@ -353,7 +395,7 @@ function updateUI() {
     const avaBall = (state.avatar && state.inventory[state.avatar] > 0) ? BALLS.find(b => b.id === state.avatar) : DEFAULT_BALL;
     drawCountryball(document.getElementById('avatarCanvas'), avaBall);
     document.getElementById('avatarName').textContent = avaBall.name;
-    renderFilters(); renderTradeSelectors();
+    applyVisibility(); renderFilters(); renderTradeSelectors();
     const album = document.getElementById('album'); album.innerHTML = '';
     const eraBalls = BALLS.filter(b => (b.era || 'modern') === currentEra);
     const visibleBalls = currentFilter === 'All' ? eraBalls : eraBalls.filter(b => b.rarity === currentFilter);
