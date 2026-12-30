@@ -39,6 +39,7 @@
 </header>
 <div class="gacha-stage" id="stage"><span style="color:#7f88a8">Нажми «Крутка», чтобы выбить свой первый Countryball!</span></div>
 <h2><span>📖 Альбом коллекции</span><small>Нажми на открытый шар, чтобы поставить на аватарку</small></h2>
+<div class="filter-bar" id="eraBar"></div>
 <div class="filter-bar" id="filterBar"></div>
 <div class="album" id="album"></div>
 <h2><span>🤝 Рынок обменов</span><button class="btn-refresh" onclick="loadTrades()">🔄 Обновить рынок</button></h2>
@@ -72,6 +73,7 @@ const RATES = [
     { rarity: 'Rare', chance: 0.30 }, { rarity: 'Common', chance: 0.50 }
 ];
 const SELL_PRICES = { Common: 15, Rare: 30, Epic: 75, Legendary: 200, Mythic: 500, Divine: 2500 };
+let currentEra = 'modern';
 let currentFilter = 'All';
 let saved = JSON.parse(localStorage.getItem('cb_gacha_save')) || {};
 let state = {
@@ -112,11 +114,25 @@ function toggleOdds(show) {
         modal.classList.add('open');
     } else { modal.classList.remove('open'); }
 }
+function setEra(era) { currentEra = era; currentFilter = 'All'; updateUI(); }
 function setFilter(rarity) { currentFilter = rarity; updateUI(); }
 function renderFilters() {
+    const eraBar = document.getElementById('eraBar'); eraBar.innerHTML = '';
+    [{ id: 'modern', label: '🌍 Современный' }, { id: 'history', label: '⚔️ Исторический' }].forEach(e => {
+        const subset = BALLS.filter(b => (b.era || 'modern') === e.id);
+        const owned = subset.filter(b => state.inventory[b.id] > 0).length;
+        const btn = document.createElement('button');
+        btn.className = `filter-btn ${currentEra === e.id ? 'active' : ''}`;
+        btn.style.fontSize = '0.92rem';
+        btn.textContent = `${e.label} (${owned}/${subset.length})`;
+        btn.onclick = () => setEra(e.id);
+        eraBar.appendChild(btn);
+    });
+    const eraBalls = BALLS.filter(b => (b.era || 'modern') === currentEra);
     const bar = document.getElementById('filterBar'); bar.innerHTML = '';
     ['All', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Divine'].forEach(cat => {
-        const subset = cat === 'All' ? BALLS : BALLS.filter(b => b.rarity === cat);
+        const subset = cat === 'All' ? eraBalls : eraBalls.filter(b => b.rarity === cat);
+        if (cat !== 'All' && subset.length === 0) return;
         const owned = subset.filter(b => state.inventory[b.id] > 0).length;
         const btn = document.createElement('button');
         btn.className = `filter-btn ${currentFilter === cat ? 'active' : ''}`;
@@ -192,19 +208,19 @@ async function loadTrades() {
             pair.appendChild(sellerSpan);
             const btn = document.createElement('button');
             if (isMine || state.isCreator) {
-                btn.className = 'btn-reset';
-                btn.textContent = isMine ? '❌ Отменить' : '🗑️ Удалить (Админ)';
-                btn.onclick = () => cancelTrade(t);
+            btn.className = 'btn-reset';
+            btn.textContent = isMine ? '❌ Отменить' : '🗑️ Удалить (Админ)';
+            btn.onclick = () => cancelTrade(t);
             } else {
-                const canBuy = (state.inventory[t.want_ball] || 0) > 0;
-                btn.className = 'btn-work'; btn.disabled = !canBuy;
-                btn.textContent = canBuy ? '🤝 Обменять' : `Нет: ${wantBall.name}`;
-                btn.onclick = () => acceptTrade(t);
+            const canBuy = (state.inventory[t.want_ball] || 0) > 0;
+            btn.className = 'btn-work'; btn.disabled = !canBuy;
+            btn.textContent = canBuy ? '🤝 Обменять' : Нет: ${wantBall.name};
+            btn.onclick = () => acceptTrade(t);
             }
             row.appendChild(pair); row.appendChild(btn); box.appendChild(row);
-        });
-    } catch (e) { box.innerHTML = `<span style="color:#e74c3c">Ошибка рынка: ${e.message}</span>`; }
-}
+            });
+            } catch (e) { box.innerHTML = <span style="color:#e74c3c">Ошибка рынка: ${e.message}</span>; }
+            }
 async function syncLeaderboard() {
     if (!DB_URL.startsWith('http') || !DB_KEY || DB_KEY.startsWith('ВСТАВЬ')) return;
     const collected = BALLS.filter(b => state.inventory[b.id] > 0).length;
@@ -339,7 +355,8 @@ function updateUI() {
     document.getElementById('avatarName').textContent = avaBall.name;
     renderFilters(); renderTradeSelectors();
     const album = document.getElementById('album'); album.innerHTML = '';
-    const visibleBalls = currentFilter === 'All' ? BALLS : BALLS.filter(b => b.rarity === currentFilter);
+    const eraBalls = BALLS.filter(b => (b.era || 'modern') === currentEra);
+    const visibleBalls = currentFilter === 'All' ? eraBalls : eraBalls.filter(b => b.rarity === currentFilter);
     visibleBalls.forEach(ball => {
         const count = state.inventory[ball.id] || 0;
         const isAva = count > 0 && state.avatar === ball.id;
