@@ -247,18 +247,26 @@ async function loadTrades() {
             const sellerSpan = document.createElement('span');
             sellerSpan.innerHTML = `${wantBall.name} <small style="color:#8c96b5">(${isMine ? 'Твой лот' : 'игрок: ' + t.seller_name})</small>`;
             pair.appendChild(sellerSpan);
-            const btn = document.createElement('button');
-            if (isMine || state.isCreator) {
-                btn.className = 'btn-reset';
-                btn.textContent = isMine ? '❌ Отменить' : '🗑️ Удалить (Админ)';
-                btn.onclick = () => cancelTrade(t);
+            const actions = document.createElement('div'); actions.style.display = 'flex'; actions.style.gap = '8px';
+            if (isMine) {
+                const btnCancel = document.createElement('button');
+                btnCancel.className = 'btn-reset'; btnCancel.textContent = '❌ Отменить'; btnCancel.onclick = () => cancelTrade(t);
+                actions.appendChild(btnCancel);
             } else {
                 const canBuy = (state.inventory[t.want_ball] || 0) > 0;
-                btn.className = 'btn-work'; btn.disabled = !canBuy;
-                btn.textContent = canBuy ? '🤝 Обменять' : `Нет: ${wantBall.name}`;
-                btn.onclick = () => acceptTrade(t);
+                const btnBuy = document.createElement('button');
+                btnBuy.className = 'btn-work'; btnBuy.disabled = !canBuy;
+                btnBuy.textContent = canBuy ? '🤝 Обменять' : `Нет: ${wantBall.name}`;
+                btnBuy.onclick = () => acceptTrade(t);
+                actions.appendChild(btnBuy);
+                if (state.isCreator) {
+                    const btnDel = document.createElement('button');
+                    btnDel.className = 'btn-reset'; btnDel.textContent = '🗑️'; btnDel.title = 'Удалить лот (Админ)';
+                    btnDel.onclick = () => cancelTrade(t);
+                    actions.appendChild(btnDel);
+                }
             }
-            row.appendChild(pair); row.appendChild(btn); box.appendChild(row);
+            row.appendChild(pair); row.appendChild(actions); box.appendChild(row);
         });
     } catch (e) { box.innerHTML = `<span style="color:#e74c3c">Ошибка рынка: ${e.message}</span>`; }
 }
